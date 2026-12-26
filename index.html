@@ -88,12 +88,19 @@
       cursor: grab;
       user-select: none;
       -webkit-user-select: none;
+      height: 70vh;
+      min-height: 480px;
+    }
+    @media (min-width: 768px) {
+      .subway-viewport {
+        height: clamp(480px, 72vh, 780px);
+      }
     }
     .subway-viewport:active { cursor: grabbing; }
     .station-label {
       paint-order: stroke;
-      stroke: #F8FAFC;
-      stroke-width: 3.5px;
+      stroke: #FFFFFF;
+      stroke-width: 5px;
       stroke-linejoin: round;
     }
     .station-dot {
@@ -102,34 +109,81 @@
       transform-box: fill-box;
       transform-origin: center;
     }
-    .station-dot:hover { transform: scale(1.3); }
+    .station-dot:hover { transform: scale(1.28); }
     .dimmed { opacity: 0.14 !important; }
     @keyframes pulseRing {
-      0% { transform: scale(1); opacity: 0.85; }
-      70% { transform: scale(1.85); opacity: 0; }
-      100% { transform: scale(1.85); opacity: 0; }
+      0% { transform: scale(1); opacity: 0.9; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
     }
     .trip-pulse {
       transform-box: fill-box;
       transform-origin: center;
       animation: pulseRing 2.1s ease-out infinite;
     }
-    /* Fullscreen modal */
+    @keyframes targetBeacon {
+      0% { transform: scale(0.8); opacity: 1; }
+      60% { transform: scale(2.2); opacity: 0.35; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+    .target-beacon {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: targetBeacon 1.4s ease-out infinite;
+    }
+    /* iOS Safari-Compatible Fullscreen Modal */
     .map-fullscreen {
       position: fixed !important;
       inset: 0 !important;
-      z-index: 60 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      z-index: 9999 !important;
       border-radius: 0 !important;
       display: flex !important;
       flex-direction: column !important;
       margin: 0 !important;
-      padding: 12px !important;
+      padding: 10px 12px 12px !important;
       background: #FFFFFF !important;
-      height: 100dvh !important;
+      box-sizing: border-box !important;
     }
     .map-fullscreen .subway-viewport {
       flex: 1 1 auto !important;
       height: auto !important;
+      min-height: 0 !important;
+    }
+    .map-fullscreen #fullStationDetail {
+      margin-top: 8px !important;
+      padding: 10px 12px !important;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+    .zoom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #CBD5E1;
+      outline: none;
+    }
+    .zoom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0F3D5E;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 61, 94, 0.35);
+      cursor: pointer;
+    }
+    .zoom-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #0F3D5E;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 61, 94, 0.35);
+      cursor: pointer;
     }
   </style>
 </head>
@@ -507,54 +561,81 @@
       </div>
 
       <!-- FULL NETWORK MAP CONTAINER -->
-      <div id="fullMapCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-        <!-- Toolbar: Search + Zoom + Fullscreen -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div class="relative w-full sm:w-64">
-            <input id="stationSearchInput" type="search" placeholder="搜尋站名或站號（如 海雲臺、203）..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-sand border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ocean/30" />
+      <div id="fullMapCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5">
+        <!-- Top Toolbar: Search + Font Boost + Fullscreen -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
+          <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
+            <input id="stationSearchInput" type="search" placeholder="搜尋站名或站號（如 海雲臺、203、111）..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-sand border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ocean/30" />
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <div id="stationSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-slate-200 shadow-xl max-h-56 overflow-y-auto z-30"></div>
+            <div id="stationSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-slate-200 shadow-xl max-h-60 overflow-y-auto z-40"></div>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btnZoomIn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">＋ 放大</button>
-            <button id="btnZoomOut" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">－ 縮小</button>
-            <button id="btnZoomReset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↺ 重置</button>
-            <button id="btnFullscreen" type="button" class="px-3 py-1.5 rounded-lg bg-ocean text-white hover:bg-ocean-dark text-xs font-bold transition">⛶ 全螢幕檢視</button>
+            <!-- Font Size Boost Toggle -->
+            <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5 gap-0.5" role="group" aria-label="站名字級調整">
+              <span class="px-1.5 text-[10px] font-bold text-slate-500 hidden sm:inline">字級</span>
+              <button type="button" data-font-scale="1" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-ocean text-white transition">A</button>
+              <button type="button" data-font-scale="1.28" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A+</button>
+              <button type="button" data-font-scale="1.58" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A++</button>
+              <button type="button" data-font-scale="1.95" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A+++</button>
+            </div>
+            <button id="btnFullscreen" type="button" class="px-3.5 py-2 rounded-xl bg-ocean text-white hover:bg-ocean-dark text-xs sm:text-sm font-extrabold shadow-sm transition whitespace-nowrap">⛶ 全螢幕放大瀏覽</button>
           </div>
         </div>
 
         <!-- Line Filter Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 mb-3">
-          <button type="button" data-line-filter="all" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-ocean text-white transition">全部路線</button>
-          <button type="button" data-line-filter="1" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#EA5A3A"></span>1號線</button>
-          <button type="button" data-line-filter="2" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#2EB04A"></span>2號線</button>
-          <button type="button" data-line-filter="3" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#E2A918"></span>3號線</button>
-          <button type="button" data-line-filter="4" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#2962B8"></span>4號線</button>
-          <button type="button" data-line-filter="D" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#008FD5"></span>東海線</button>
-          <button type="button" data-line-filter="G" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#7D3F98"></span>金海輕軌</button>
-          <button type="button" data-line-filter="trip" class="line-pill px-3 py-1 rounded-full text-xs font-bold bg-coral/15 text-coral hover:bg-coral/25 transition">★ 本行程站點</button>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 mb-1.5">
+          <button type="button" data-line-filter="all" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-ocean text-white transition">全部路線</button>
+          <button type="button" data-line-filter="1" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#ea6336"></span>1號線</button>
+          <button type="button" data-line-filter="2" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#39b54a"></span>2號線</button>
+          <button type="button" data-line-filter="3" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#d9a416"></span>3號線</button>
+          <button type="button" data-line-filter="4" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#3b69b8"></span>4號線</button>
+          <button type="button" data-line-filter="D" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#009fe3"></span>東海線</button>
+          <button type="button" data-line-filter="G" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#7d3f98"></span>金海輕軌</button>
+          <button type="button" data-line-filter="trip" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-coral/15 text-coral hover:bg-coral/25 transition">★ 本行程站點</button>
         </div>
 
-        <!-- SVG Viewport -->
-        <div id="subwayViewport" class="subway-viewport w-full h-[460px] sm:h-[560px] rounded-xl border border-slate-200 bg-[#F8FAFC] overflow-hidden relative">
-          <svg id="fullSubwaySvg" viewBox="0 0 1850 1180" class="w-full h-full block" role="img" aria-label="釜山全區地鐵圖">
-            <g id="fullMapTransform">
-              <rect x="0" y="0" width="1850" height="1180" fill="#F8FAFC" />
-              <g id="fullLinesLayer"></g>
-              <g id="fullStationsLayer"></g>
-              <g id="fullLabelsLayer"></g>
-            </g>
+        <!-- District Quick-Jump Zoom Buttons -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+          <span class="shrink-0 text-[11px] font-bold text-slate-400 mr-0.5">分區快跳：</span>
+          <button type="button" data-zone="all" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-ocean-light text-ocean hover:bg-ocean hover:text-white text-xs font-bold transition">全覽 (100%)</button>
+          <button type="button" data-zone="airport" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 hover:bg-purple-200 text-xs font-bold transition">機場·沙上</button>
+          <button type="button" data-zone="seomyeon" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 hover:bg-orange-200 text-xs font-bold transition">西面·蓮山</button>
+          <button type="button" data-zone="nampo" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 hover:bg-rose-200 text-xs font-bold transition">南浦·扎嘎其</button>
+          <button type="button" data-zone="haeundae" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-200 text-xs font-bold transition">廣安·Centum·海雲台</button>
+          <button type="button" data-zone="songjeong" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 hover:bg-sky-200 text-xs font-bold transition">東海線·松亭</button>
+          <button type="button" data-zone="north" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-200 text-xs font-bold transition">德川·東萊·北部</button>
+        </div>
+
+        <!-- TRUE VECTOR VIEWBOX SVG VIEWPORT -->
+        <div id="subwayViewport" class="subway-viewport w-full rounded-xl border-2 border-slate-200 bg-[#F8FAFC] overflow-hidden relative">
+          <svg id="fullSubwaySvg" viewBox="0 0 2400 1650" preserveAspectRatio="xMidYMid meet" class="w-full h-full block" role="img" aria-label="釜山全區地鐵圖">
+            <rect x="0" y="0" width="2400" height="1650" fill="#F8FAFC" />
+            <g id="fullLinesLayer"></g>
+            <g id="fullBeaconLayer"></g>
+            <g id="fullStationsLayer"></g>
+            <g id="fullLabelsLayer"></g>
           </svg>
-          <div class="absolute bottom-2.5 left-3 pointer-events-none px-2.5 py-1 rounded-full bg-white/90 border border-slate-200 text-[11px] font-semibold text-slate-500 shadow-sm">
-            拖曳移動・點擊站點查看詳情・Ctrl+滾輪或按鈕縮放
+          <div class="absolute top-2.5 right-2.5 pointer-events-none px-2.5 py-1 rounded-full bg-ocean-dark/85 text-white text-xs font-black shadow-md">
+            <span id="zoomBadgeText">100%</span>
+          </div>
+          <div class="absolute bottom-2.5 left-3 pointer-events-none px-2.5 py-1 rounded-full bg-white/92 border border-slate-200 text-[11px] font-semibold text-slate-600 shadow-sm">
+            單指拖曳・雙指縮放・雙擊放大 2x・點擊站點看詳情
           </div>
         </div>
 
+        <!-- Thumb-Friendly Bottom Zoom Dock -->
+        <div class="mt-2.5 flex flex-wrap items-center gap-2 bg-sand rounded-xl border border-slate-200/80 px-3 py-2">
+          <button id="btnZoomOut" type="button" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-ocean text-base font-black leading-none shadow-sm transition" aria-label="縮小">－</button>
+          <input id="zoomSlider" type="range" min="100" max="1000" step="10" value="100" class="zoom-slider flex-1 min-w-[120px]" aria-label="縮放比例滑桿" />
+          <button id="btnZoomIn" type="button" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-ocean text-base font-black leading-none shadow-sm transition" aria-label="放大">＋</button>
+          <button id="btnZoomReset" type="button" class="px-3 py-2 rounded-lg bg-ocean text-white hover:bg-ocean-dark text-xs font-extrabold transition whitespace-nowrap">↺ 重置全圖</button>
+        </div>
+
         <!-- Station Detail Card -->
-        <div id="fullStationDetail" class="mt-4 p-4 rounded-xl bg-ocean-light/75 border border-ocean/15">
+        <div id="fullStationDetail" class="mt-3.5 p-4 rounded-xl bg-ocean-light/75 border border-ocean/15">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-2">
@@ -582,6 +663,12 @@
             <line x1="710" y1="145" x2="710" y2="285" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4" />
             <g id="compactStationsLayer"></g>
           </svg>
+        </div>
+        <div id="compactStationDetail" class="mt-3.5 p-4 rounded-xl bg-ocean-light/75 border border-ocean/15">
+          <div class="text-xs font-extrabold text-coral uppercase">精簡路線站點詳情</div>
+          <div id="compactDetailTitle" class="text-base font-black text-ocean mt-0.5">點擊上方任一站點查看對應行程</div>
+          <p id="compactDetailDesc" class="text-xs sm:text-sm text-slate-600 mt-1">橘圈標記者為本次旅程重點停靠站。</p>
+          <div id="compactDetailLinks" class="flex flex-wrap gap-2 mt-2.5"></div>
         </div>
       </div>
 
@@ -1139,61 +1226,94 @@
         var q = vbpSearch.trim().toLowerCase();
         var gridA = document.getElementById('vbpGroupAGrid');
         var gridB = document.getElementById('vbpGroupBGrid');
+        var wrapA = document.getElementById('vbpGroupAWrap');
+        var wrapB = document.getElementById('vbpGroupBWrap');
         gridA.innerHTML = '';
         gridB.innerHTML = '';
 
-        var showA = vbpFilter === 'all' || vbpFilter === 'trip' || vbpFilter === 'A';
-        var showB = vbpFilter === 'all' || vbpFilter === 'trip' || vbpFilter === 'B';
-        document.getElementById('vbpGroupAWrap').classList.toggle('hidden', !showA);
-        document.getElementById('vbpGroupBWrap').classList.toggle('hidden', !showB);
+        var countA = 0;
+        var countB = 0;
 
         vbpAttractions.forEach(function (item) {
           if (vbpFilter === 'trip' && !item.tripBadge) return;
           if (vbpFilter === 'A' && item.group !== 'A') return;
           if (vbpFilter === 'B' && item.group !== 'B') return;
-          if (q && (item.name + item.area + (item.tripBadge || '')).toLowerCase().indexOf(q) === -1) return;
+          if (q) {
+            var hay = (item.name + ' ' + item.area + ' ' + (item.tripBadge || '') + ' ' + (item.note || '')).toLowerCase();
+            if (hay.indexOf(q) === -1) return;
+          }
 
-          var checked = vbpSelected.has(item.id);
-          var p = getPrice(item);
-          var accentBorder = item.group === 'A' ? 'border-vbpA bg-purple-50/70' : 'border-vbpB bg-sky-50/70';
-          var chkBg = item.group === 'A' ? 'bg-vbpA border-vbpA' : 'bg-vbpB border-vbpB';
+          var isChecked = vbpSelected.has(item.id);
+          var isA = item.group === 'A';
+          var price = getPrice(item);
 
-          var el = document.createElement('button');
-          el.type = 'button';
-          el.className = 'text-left rounded-xl border p-3 transition flex items-start gap-2.5 ' + (checked ? accentBorder + ' shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300');
-          el.innerHTML =
-            '<span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 text-white ' + (checked ? chkBg : 'border-slate-300 bg-white') + '">' +
-              (checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '') +
-            '</span>' +
-            '<div class="flex-1 min-w-0">' +
-              '<div class="flex flex-wrap items-center gap-1">' +
-                '<span class="text-xs font-bold text-slate-800">' + item.name + '</span>' +
-                (item.tripBadge ? '<span class="px-1.5 py-0.5 rounded bg-coral/15 text-coral text-[10px] font-bold">' + item.tripBadge + '</span>' : '') +
-              '</div>' +
-              '<div class="flex flex-wrap items-center justify-between gap-1 mt-1">' +
-                '<span class="text-[11px] text-slate-500">' + item.area + (item.note ? '・' + item.note : '') + '</span>' +
-                '<span class="text-xs font-extrabold ' + (item.group === 'A' ? 'text-vbpA' : 'text-vbpB') + '">' + fmtKRW(p) + ' <span class="text-[10px] font-semibold text-slate-400">(' + fmtTWD(p, vbpRate) + ')</span></span>' +
-              '</div>' +
-              (item.warn ? '<div class="mt-1 text-[10px] font-bold text-amber-700 bg-amber-100/80 inline-block px-1.5 py-0.5 rounded">' + item.warn + '</div>' : '') +
-            '</div>';
-          el.addEventListener('click', function () {
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'text-left rounded-xl border p-3 transition flex items-start gap-2.5 w-full ' +
+            (isChecked
+              ? (isA ? 'bg-purple-50 border-vbpA ring-1 ring-vbpA/40 shadow-sm' : 'bg-sky-50 border-vbpB ring-1 ring-vbpB/40 shadow-sm')
+              : 'bg-white border-slate-200 hover:border-slate-300');
+
+          var box = document.createElement('span');
+          box.className = 'mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition text-[11px] font-black ' +
+            (isChecked
+              ? (isA ? 'bg-vbpA border-vbpA text-white' : 'bg-vbpB border-vbpB text-white')
+              : 'bg-white border-slate-300 text-transparent');
+          box.textContent = '✓';
+
+          var body = document.createElement('div');
+          body.className = 'flex-1 min-w-0';
+
+          var badges = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' +
+            (isA ? 'bg-purple-100 text-vbpA' : 'bg-sky-100 text-vbpB') + '">' + item.group + '組</span>' +
+            '<span class="text-[10px] font-semibold text-slate-400">' + item.area + '</span>';
+          if (item.tripBadge) {
+            badges += '<span class="px-1.5 py-0.5 rounded bg-coral/15 text-coral text-[10px] font-bold">' + item.tripBadge + '</span>';
+          }
+
+          var meta = '';
+          if (item.note) meta += '<div class="text-[10px] text-slate-500 mt-1">' + item.note + '</div>';
+          if (item.warn) meta += '<div class="text-[10px] font-bold text-amber-700 mt-1">⚠ ' + item.warn + '</div>';
+
+          body.innerHTML =
+            '<div class="flex flex-wrap items-center gap-1 mb-1">' + badges + '</div>' +
+            '<div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">' + item.name + '</div>' +
+            '<div class="mt-1 flex items-baseline gap-1.5">' +
+              '<span class="text-xs font-black ' + (isA ? 'text-vbpA' : 'text-vbpB') + '">' + fmtKRW(price) + '</span>' +
+              '<span class="text-[10px] font-semibold text-slate-400">約 ' + fmtTWD(price, vbpRate) + '</span>' +
+            '</div>' +
+            meta;
+
+          card.appendChild(box);
+          card.appendChild(body);
+          card.addEventListener('click', function () {
             if (vbpSelected.has(item.id)) vbpSelected.delete(item.id);
             else vbpSelected.add(item.id);
             renderVbp();
           });
-          if (item.group === 'A') gridA.appendChild(el);
-          else gridB.appendChild(el);
+
+          if (isA) { gridA.appendChild(card); countA++; }
+          else { gridB.appendChild(card); countB++; }
         });
+
+        wrapA.classList.toggle('hidden', vbpFilter === 'B' || countA === 0);
+        wrapB.classList.toggle('hidden', vbpFilter === 'A' || countB === 0);
       }
 
+      // Visit Busan Pass Controls
+      var vbpPresets = {
+        trip4: { ids: ['a-luge', 'a-spaland', 'b-beach', 'b-arte'], label: '已套用本行程 4 項景點' },
+        trip5: { ids: ['a-luge', 'a-spaland', 'b-beach', 'b-arte', 'b-tower'], label: '已套用本行程＋釜山塔 5 項' },
+        heavy: { ids: ['a-lotte', 'a-luge', 'a-xthesky', 'a-spaland', 'b-beach', 'b-arte', 'b-songdo-cry', 'b-tower'], label: '已套用爆玩範例 8 項' },
+        clear: { ids: [], label: '已清空所選景點' },
+      };
       document.querySelectorAll('.vbp-preset').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var p = btn.getAttribute('data-preset');
-          if (p === 'trip4') vbpSelected = new Set(['a-luge', 'a-spaland', 'b-beach', 'b-arte']);
-          else if (p === 'trip5') vbpSelected = new Set(['a-luge', 'a-spaland', 'b-beach', 'b-arte', 'b-tower']);
-          else if (p === 'heavy') vbpSelected = new Set(['a-luge', 'a-lotte', 'a-xthesky', 'b-beach', 'b-arte', 'b-songdo-cry']);
-          else vbpSelected = new Set();
+          var p = vbpPresets[btn.getAttribute('data-preset')];
+          if (!p) return;
+          vbpSelected = new Set(p.ids);
           renderVbp();
+          showToast(p.label);
         });
       });
 
@@ -1202,21 +1322,26 @@
           vbpSpan = btn.getAttribute('data-span');
           document.querySelectorAll('.vbp-span').forEach(function (b) {
             var active = b.getAttribute('data-span') === vbpSpan;
-            b.className = 'vbp-span px-3.5 py-2 rounded-xl text-xs font-bold border transition ' + (active ? 'border-ocean bg-ocean text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-ocean/40');
+            b.className = 'vbp-span px-3.5 py-2 rounded-xl text-xs font-bold border transition ' +
+              (active ? 'border-ocean bg-ocean text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-ocean/40');
           });
           renderVbp();
         });
       });
 
       document.getElementById('vbpRateInput').addEventListener('input', function (e) {
-        var v = parseFloat(e.target.value);
-        if (v > 0) { vbpRate = v; renderVbp(); }
+        var val = parseFloat(e.target.value);
+        if (!isNaN(val) && val >= 0.01 && val <= 0.05) {
+          vbpRate = val;
+          renderVbp();
+        }
       });
 
-      document.getElementById('btnArteToggle').addEventListener('click', function () {
+      document.getElementById('btnArteToggle').addEventListener('click', function (e) {
         vbpArteHoliday = !vbpArteHoliday;
-        var b = document.getElementById('btnArteToggle');
-        b.textContent = vbpArteHoliday ? '假日 ₩25,000' : '平日 ₩22,000';
+        e.currentTarget.textContent = vbpArteHoliday ? '假日 ₩25,000' : '平日 ₩22,000';
+        e.currentTarget.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition ' +
+          (vbpArteHoliday ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-sky-100 text-sky-800 hover:bg-sky-200');
         renderVbp();
       });
 
@@ -1224,9 +1349,14 @@
         btn.addEventListener('click', function () {
           vbpFilter = btn.getAttribute('data-vbp-filter');
           document.querySelectorAll('.vbp-filter').forEach(function (b) {
-            var active = b.getAttribute('data-vbp-filter') === vbpFilter;
-            b.classList.toggle('ring-2', active);
-            b.classList.toggle('ring-ocean/40', active);
+            var f = b.getAttribute('data-vbp-filter');
+            var active = f === vbpFilter;
+            var base = 'vbp-filter px-3 py-1.5 rounded-full text-xs font-bold transition ';
+            if (active) b.className = base + 'bg-ocean text-white';
+            else if (f === 'trip') b.className = base + 'bg-coral/15 text-coral hover:bg-coral/25';
+            else if (f === 'A') b.className = base + 'bg-purple-100 text-vbpA hover:bg-purple-200';
+            else if (f === 'B') b.className = base + 'bg-sky-100 text-vbpB hover:bg-sky-200';
+            else b.className = base + 'bg-slate-100 text-slate-600 hover:bg-slate-200';
           });
           renderVbp();
         });
@@ -1237,8 +1367,55 @@
         renderVbp();
       });
 
-      /* ---------- 6. FULL BUSAN SUBWAY MAP (ALL 6 LINES, 158 STATIONS) ---------- */
-      var LINE_COLORS = { '1': '#EA5A3A', '2': '#2EB04A', '3': '#E2A918', '4': '#2962B8', 'D': '#008FD5', 'G': '#7D3F98' };
+      // Hero Copy Summary & Share Buttons
+      function buildItinerarySummaryText() {
+        var lines = [
+          '釜山三日輕旅行 2026（2026.12.04 五 – 12.06 日）',
+          '去程：7C6164 | 12/04 02:50 桃園 T1 → 06:10 釜山國際航廈',
+          '回程：7C6163 | 12/06 22:00 釜山國際航廈 → 23:50 桃園 T1',
+          '',
+          '【行前重點】',
+          '- 韓國電子入境卡：https://e-arrivalcard.go.kr',
+          '- 膠囊列車需另購單程票（不包含在 Visit Busan Pass 內）',
+        ];
+        itineraryDays.forEach(function (day) {
+          lines.push('', '【' + day.label + '｜' + day.date + '】' + day.theme);
+          day.stops.forEach(function (stop) {
+            lines.push(stop.num + '. ' + stop.title);
+            if (stop.address) lines.push('   地址：' + stop.address);
+            if (stop.links && stop.links.length) {
+              stop.links.forEach(function (lnk) {
+                lines.push('   - ' + lnk.label + '：' + lnk.url);
+              });
+            }
+          });
+        });
+        return lines.join('\n');
+      }
+
+      document.getElementById('btnCopySummary').addEventListener('click', function () {
+        copyText(buildItinerarySummaryText(), '已複製完整行程文字！');
+      });
+
+      document.getElementById('btnShare').addEventListener('click', function () {
+        var shareUrl = /^https?:/.test(window.location.href) ? window.location.href : '';
+        if (navigator.share) {
+          var payload = { title: '釜山三日輕旅行 2026', text: '2026.12.04 – 12.06 釜山三日輕旅行手冊（含 Naver Map 與全區地鐵圖）' };
+          if (shareUrl) payload.url = shareUrl;
+          navigator.share(payload).catch(function (err) {
+            if (!err || err.name !== 'AbortError') {
+              copyText(shareUrl || buildItinerarySummaryText(), shareUrl ? '已複製分享網址！' : '已複製行程文字！');
+            }
+          });
+        } else {
+          copyText(shareUrl || buildItinerarySummaryText(), shareUrl ? '已複製分享網址！' : '已複製行程文字！');
+        }
+      });
+
+      /* ---------- 6. FULL BUSAN SUBWAY MAP (ALL 6 LINES, TRUE VECTOR VIEWBOX ZOOM 100%~1000%) ---------- */
+      var MAP_W = 2400;
+      var MAP_H = 1650;
+      var LINE_COLORS = { '1': '#ea6336', '2': '#39b54a', '3': '#d9a416', '4': '#3b69b8', 'D': '#009fe3', 'G': '#7d3f98' };
       var LINE_NAMES = { '1': '1號線', '2': '2號線', '3': '3號線', '4': '4號線', 'D': '東海線', 'G': '金海輕軌' };
 
       var tripDetails = {
@@ -1254,7 +1431,6 @@
         '札嘎其': { desc: 'Day 3 逛南浦商圈、國際市場、BIFF 廣場、Olive Young 與紅油短炸醬麵。', links: [{ label: '國際市場甜點', url: 'https://naver.me/5Q37Gov0' }, { label: '紅油短', url: 'https://naver.me/5ssTlOWt' }] },
       };
 
-      // Helper to linearly interpolate station coordinates
       function lerpPts(list, x1, y1, x2, y2, line, opts) {
         var n = list.length;
         return list.map(function (s, i) {
@@ -1263,7 +1439,7 @@
             name: s[0], code: s[1] || '', line: line,
             x: Math.round(x1 + (x2 - x1) * t), y: Math.round(y1 + (y2 - y1) * t),
             transfer: !!s[2], trip: !!tripDetails[s[0]],
-            dx: opts && opts.dx || 0, dy: opts && opts.dy || -11,
+            dx: (opts && opts.dx) || 0, dy: (opts && opts.dy) || -18,
             anchor: (opts && opts.anchor) || 'middle', rot: (opts && opts.rot) || 0,
             skip: !!s[3],
           };
@@ -1273,110 +1449,190 @@
       var allNodes = [];
       var linePolylines = [];
 
-      // Line 1 (40 stations: 多大浦海水浴場 095 -> 老圃 134)
+      // Tightly cropped 2400 x 1650 master coordinates so tracks fill the frame
+      // Line 1 (Orange #ea6336)
       var l1a = lerpPts([
         ['多大浦海水浴場','095'], ['多大浦港','096'], ['納開','097'], ['新長林','098'],
-        ['長林','099'], ['東嵋','100'], ['新平','101'], ['下端','102'], ['堂里','103'],
+        ['長林','099'], ['東楣','100'], ['新平','101'], ['下端','102'], ['堂里','103'],
         ['沙下','104'], ['槐亭','105'], ['大峙','106'], ['西大新','107'], ['東大新','108'],
         ['土城','109'], ['札嘎其','110'], ['南浦','111'], ['中央','112'], ['釜山站','113'],
-      ], 140, 880, 920, 880, '1', { dy: 16, rot: 28, anchor: 'start' });
+      ], 140, 1230, 1180, 1230, '1', { dy: 24, rot: 35, anchor: 'start' });
       var l1b = lerpPts([
         ['草梁','114'], ['釜山鎮','115'], ['佐川','116'], ['凡一','117'], ['凡內谷','118'],
         ['西面','119',1,1], ['釜田','120',1], ['楊亭','121'], ['市廳','122'],
         ['蓮山','123',1,1], ['教育大學','124',1], ['東萊','125',1,1],
-      ], 960, 845, 1140, 420, '1', { dx: 12, dy: 4, anchor: 'start' });
+      ], 1235, 1180, 1490, 560, '1', { dx: 18, dy: 6, anchor: 'start' });
       var l1c = lerpPts([
         ['明倫','126'], ['溫泉場','127'], ['釜山大學','128'], ['長箭','129'],
         ['久瑞','130'], ['斗實','131'], ['南山','132'], ['梵魚寺','133'], ['老圃','134'],
-      ], 1140, 360, 1140, 85, '1', { dx: 12, dy: 4, anchor: 'start' });
-      linePolylines.push({ line: '1', pts: '140,880 920,880 960,845 1030,680 1140,420 1140,85' });
+      ], 1490, 480, 1490, 95, '1', { dx: 18, dy: 6, anchor: 'start' });
+      linePolylines.push({ line: '1', pts: '140,1230 1180,1230 1235,1180 1325,940 1490,560 1490,95' });
       allNodes = allNodes.concat(l1a, l1b, l1c);
 
-      // Key shared anchors for clean crossings
-      var seomyeonNode = { name: '西面', code: '119/219', line: '1', lines: ['1','2'], x: 960, y: 680, transfer: true, trip: false, dx: -14, dy: -12, anchor: 'end' };
-      var sasangNode = { name: '沙上', code: '227/輕軌', line: '2', lines: ['2','G'], x: 540, y: 680, transfer: true, trip: true, dx: 0, dy: 24, anchor: 'middle' };
-      var yeonsanNode = { name: '蓮山', code: '123/305', line: '1', lines: ['1','3'], x: 1090, y: 500, transfer: true, trip: true, dx: -14, dy: -10, anchor: 'end' };
-      var suyeongNode = { name: '水營', code: '208/301', line: '2', lines: ['2','3'], x: 1360, y: 680, transfer: true, trip: false, dx: 0, dy: 24, anchor: 'middle' };
-      var dongnaeNode = { name: '東萊', code: '125/402', line: '1', lines: ['1','4'], x: 1140, y: 420, transfer: true, trip: false, dx: -14, dy: -10, anchor: 'end' };
-      var deokcheonNode = { name: '德川', code: '233/313', line: '2', lines: ['2','3'], x: 540, y: 420, transfer: true, trip: false, dx: -14, dy: -10, anchor: 'end' };
-      var minamNode = { name: '美南', code: '309/401', line: '3', lines: ['3','4'], x: 920, y: 420, transfer: true, trip: false, dx: -12, dy: -12, anchor: 'end' };
-      var daejeoNode = { name: '大渚', code: '317/輕軌', line: '3', lines: ['3','G'], x: 260, y: 560, transfer: true, trip: false, dx: -12, dy: -10, anchor: 'end' };
+      // Shared transfer hub anchors
+      var seomyeonNode = { name: '西面', code: '119/219', line: '1', lines: ['1','2'], x: 1235, y: 940, transfer: true, trip: false, dx: -18, dy: -18, anchor: 'end' };
+      var sasangNode = { name: '沙上', code: '227/輕軌', line: '2', lines: ['2','G'], x: 670, y: 940, transfer: true, trip: true, dx: 0, dy: 34, anchor: 'middle' };
+      var yeonsanNode = { name: '蓮山', code: '123/305', line: '1', lines: ['1','3'], x: 1415, y: 690, transfer: true, trip: true, dx: -20, dy: -14, anchor: 'end' };
+      var suyeongNode = { name: '水營', code: '208/301', line: '2', lines: ['2','3'], x: 1785, y: 940, transfer: true, trip: false, dx: 0, dy: 34, anchor: 'middle' };
+      var dongnaeNode = { name: '東萊', code: '125/402', line: '1', lines: ['1','4'], x: 1490, y: 560, transfer: true, trip: false, dx: -20, dy: -14, anchor: 'end' };
+      var deokcheonNode = { name: '德川', code: '233/313', line: '2', lines: ['2','3'], x: 670, y: 560, transfer: true, trip: false, dx: -20, dy: -14, anchor: 'end' };
+      var minamNode = { name: '美南', code: '309/401', line: '3', lines: ['3','4'], x: 1185, y: 560, transfer: true, trip: false, dx: -18, dy: -16, anchor: 'end' };
+      var daejeoNode = { name: '大渚', code: '317/輕軌', line: '3', lines: ['3','G'], x: 320, y: 760, transfer: true, trip: false, dx: -18, dy: -14, anchor: 'end' };
       allNodes.push(seomyeonNode, sasangNode, yeonsanNode, suyeongNode, dongnaeNode, deokcheonNode, minamNode, daejeoNode);
 
-      // Line 2 (43 stations: 梁山 243 -> 萇山 201)
+      // Line 2 (Green #39b54a)
       var l2top = lerpPts([
         ['梁山','243'], ['南梁山','242'], ['釜山大學梁山校區','241'], ['甑山','240'], ['湖浦','239'],
         ['金谷','238'], ['東院','237'], ['栗里','236'], ['華明','235'], ['水亭','234'],
-      ], 540, 85, 540, 380, '2', { dx: -12, dy: 4, anchor: 'end' });
+      ], 670, 95, 670, 505, '2', { dx: -18, dy: 6, anchor: 'end' });
       var l2midV = lerpPts([
         ['龜明','232'], ['龜南','231'], ['毛羅','230'], ['毛德','229'], ['德浦','228'],
-      ], 540, 465, 540, 635, '2', { dx: -12, dy: 4, anchor: 'end' });
+      ], 670, 625, 670, 880, '2', { dx: -18, dy: 6, anchor: 'end' });
       var l2west = lerpPts([
         ['甘田','226'], ['周禮','225'], ['冷井','224'], ['開琴','223'],
         ['東義大學','222'], ['伽倻','221'], ['釜岩','220'],
-      ], 595, 680, 910, 680, '2', { dy: -12, rot: -30, anchor: 'start' });
+      ], 745, 940, 1165, 940, '2', { dy: -20, rot: -35, anchor: 'start' });
       var l2south = lerpPts([
         ['田浦','218'], ['國際金融中心·釜山銀行','217'], ['門峴','216'], ['支架谷','215'],
         ['池谷','214'], ['大淵','213'], ['慶星大學·釜慶大學','212'], ['南川','211'],
         ['金蓮山','210'], ['廣安','209'],
-      ], 1010, 740, 1310, 740, '2', { dy: 16, rot: 30, anchor: 'start' });
+      ], 1300, 1025, 1720, 1025, '2', { dy: 24, rot: 35, anchor: 'start' });
       var l2east = lerpPts([
         ['民樂','207'], ['Centum City','206'], ['BEXCO','205',1], ['冬柏','204'],
         ['海雲臺','203'], ['中洞','202'], ['萇山','201'],
-      ], 1415, 680, 1730, 680, '2', { dy: -12, rot: -28, anchor: 'start' });
-      linePolylines.push({ line: '2', pts: '540,85 540,680 960,680 1010,740 1310,740 1360,680 1730,680' });
+      ], 1855, 940, 2265, 940, '2', { dy: -20, rot: -35, anchor: 'start' });
+      linePolylines.push({ line: '2', pts: '670,95 670,940 1235,940 1300,1025 1720,1025 1785,940 2265,940' });
       allNodes = allNodes.concat(l2top, l2midV, l2west, l2south, l2east);
 
-      // Line 3 (17 stations: 大渚 317 -> 水營 301)
+      // Line 3 (Gold #d9a416)
       var l3w = lerpPts([
         ['體育公園','316'], ['江西區廳','315'], ['龜浦','314'],
-      ], 320, 520, 480, 450, '3', { dy: -11, anchor: 'middle' });
+      ], 405, 710, 600, 600, '3', { dy: -16, anchor: 'middle' });
       var l3m = lerpPts([
         ['淑嶝','312'], ['南山亭','311'], ['萬德','310'],
-      ], 630, 420, 825, 420, '3', { dy: -11, anchor: 'middle' });
+      ], 785, 560, 1065, 560, '3', { dy: -18, anchor: 'middle' });
       var l3e = lerpPts([
         ['社稷','308'], ['綜合運動場','307'], ['巨堤','306',1],
-      ], 960, 450, 1040, 482, '3', { dx: 10, dy: 4, anchor: 'start' });
+      ], 1245, 600, 1360, 660, '3', { dx: 14, dy: -10, anchor: 'start' });
       var l3se = lerpPts([
         ['水滿谷','304'], ['盃山','303'], ['望美','302'],
-      ], 1160, 545, 1300, 640, '3', { dx: 10, dy: -6, anchor: 'start' });
-      linePolylines.push({ line: '3', pts: '260,560 540,420 920,420 1090,500 1360,680' });
+      ], 1510, 755, 1705, 885, '3', { dx: 16, dy: -8, anchor: 'start' });
+      linePolylines.push({ line: '3', pts: '320,760 670,560 1185,560 1415,690 1785,940' });
       allNodes = allNodes.concat(l3w, l3m, l3e, l3se);
 
-      // Line 4 (14 stations: 美南 401 -> 安平 414)
+      // Line 4 (Blue #3b69b8)
       var l4 = lerpPts([
         ['壽安','403'], ['樂民','404'], ['忠烈祠','405'], ['鳴藏','406'], ['書洞','407'],
         ['錦絲','408'], ['盤如農產品市場','409'], ['石坮','410'], ['靈山大學','411'],
         ['上盤松','412'], ['古村','413'], ['安平','414'],
-      ], 1210, 420, 1720, 260, '4', { dy: -11, rot: -25, anchor: 'start' });
-      linePolylines.push({ line: '4', pts: '920,420 1140,420 1210,420 1720,260' });
+      ], 1580, 560, 2260, 320, '4', { dy: -18, rot: -30, anchor: 'start' });
+      linePolylines.push({ line: '4', pts: '1185,560 1490,560 1580,560 2260,320' });
       allNodes = allNodes.concat(l4);
 
-      // Donghae Line (23 stations across bottom coastal corridor)
+      // Donghae Line (Sky Blue #009fe3)
       var lD = lerpPts([
-        ['釜田(東海)','',1], ['巨堤迎日',''], ['巨堤(東海)','',1], ['教大(東海)','',1],
-        ['東萊(東海)',''], ['安樂',''], ['釜山院洞',''], ['栽松',''], ['Centum',''],
-        ['BEXCO(東海)','',1], ['新海雲臺',''], ['松亭',''], ['奧西利亞',''], ['機張',''],
+        ['釜田(東海)','',1], ['巨堤迎日',''], ['巨堤(東海)','',1], ['釜山教育大學','',1],
+        ['東萊(東海)',''], ['安樂',''], ['釜山圓洞',''], ['栽松(重新發送)',''], ['Centum(東海)',''],
+        ['BEXCO(東海)','',1], ['新海雲臺',''], ['松亭',''], ['東釜山旅遊區(奧西利亞)',''], ['機張',''],
         ['日光',''], ['佐川(東海)',''], ['月內',''], ['西生',''], ['南倉',''],
         ['望陽',''], ['德下',''], ['開雲浦',''], ['太和江',''],
-      ], 140, 1040, 1740, 1040, 'D', { dy: 16, rot: 35, anchor: 'start' });
-      linePolylines.push({ line: 'D', pts: '140,1040 1740,1040' });
+      ], 140, 1465, 2280, 1465, 'D', { dy: 24, rot: 35, anchor: 'start' });
+      linePolylines.push({ line: 'D', pts: '140,1465 2280,1465' });
       allNodes = allNodes.concat(lD);
 
-      // Busan-Gimhae LRT (21 stations: 沙上 -> 加耶大學)
+      // Busan-Gimhae LRT (Purple #7d3f98)
       var lGa = lerpPts([
         ['掛法Renecite',''], ['西釜山流通地區',''], ['機場',''], ['德斗',''], ['登龜',''],
-      ], 485, 680, 305, 600, 'G', { dy: 16, rot: 20, anchor: 'start' });
+      ], 605, 940, 375, 815, 'G', { dy: 24, rot: 20, anchor: 'start' });
       var lGb = lerpPts([
         ['平江',''], ['大沙',''], ['佛岩',''], ['池內',''], ['金海大學',''],
         ['仁濟大學',''], ['金海市廳',''], ['府院',''], ['鳳凰',''], ['首露王陵',''],
         ['博物館',''], ['蓮池公園',''], ['長神大學',''], ['加耶大學',''],
-      ], 260, 505, 260, 95, 'G', { dx: -12, dy: 4, anchor: 'end' });
-      linePolylines.push({ line: 'G', pts: '540,680 260,560 260,95' });
+      ], 320, 690, 320, 110, 'G', { dx: -18, dy: 6, anchor: 'end' });
+      linePolylines.push({ line: 'G', pts: '670,940 320,760 320,110' });
       allNodes = allNodes.concat(lGa, lGb);
 
       // Future Yangsan Line dashed reference
-      var futureLine = { pts: '1140,85 840,55 540,85' };
+      var futureLine = { pts: '1490,95 1080,52 670,95' };
+
+      // True Vector ViewBox Zoom State
+      var vb = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+      var fontScale = 1.0;
+      var activeTargetStation = null;
+
+      var fullSvg = document.getElementById('fullSubwaySvg');
+      var vp = document.getElementById('subwayViewport');
+      var zoomSlider = document.getElementById('zoomSlider');
+      var zoomBadge = document.getElementById('zoomBadgeText');
+
+      function clampViewBox() {
+        var minW = MAP_W / 10; // 1000% max zoom (240 units wide -> 2-3 stations!)
+        var maxW = MAP_W;      // 100% full network
+        if (vb.w < minW) { vb.w = minW; vb.h = MAP_H * (vb.w / MAP_W); }
+        if (vb.w > maxW) { vb.w = maxW; vb.h = MAP_H; }
+        vb.h = MAP_H * (vb.w / MAP_W);
+        var padX = vb.w * 0.25;
+        var padY = vb.h * 0.25;
+        vb.x = Math.max(-padX, Math.min(MAP_W - vb.w + padX, vb.x));
+        vb.y = Math.max(-padY, Math.min(MAP_H - vb.h + padY, vb.y));
+      }
+
+      function applyViewBox() {
+        clampViewBox();
+        fullSvg.setAttribute('viewBox', Math.round(vb.x) + ' ' + Math.round(vb.y) + ' ' + Math.round(vb.w) + ' ' + Math.round(vb.h));
+        var pct = Math.round((MAP_W / vb.w) * 100);
+        if (zoomSlider) zoomSlider.value = String(Math.max(100, Math.min(1000, pct)));
+        if (zoomBadge) zoomBadge.textContent = pct + '%';
+      }
+
+      function zoomAtSvgPoint(targetScalePct, cx, cy) {
+        var clampedPct = Math.max(100, Math.min(1000, targetScalePct));
+        var newW = MAP_W / (clampedPct / 100);
+        var newH = MAP_H / (clampedPct / 100);
+        var rx = (cx - vb.x) / vb.w;
+        var ry = (cy - vb.y) / vb.h;
+        vb.x = cx - rx * newW;
+        vb.y = cy - ry * newH;
+        vb.w = newW;
+        vb.h = newH;
+        applyViewBox();
+      }
+
+      function centerOnSvgPoint(cx, cy, targetScalePct) {
+        var clampedPct = Math.max(100, Math.min(1000, targetScalePct));
+        vb.w = MAP_W / (clampedPct / 100);
+        vb.h = MAP_H / (clampedPct / 100);
+        vb.x = cx - vb.w / 2;
+        vb.y = cy - vb.h / 2;
+        applyViewBox();
+      }
+
+      function clientToSvg(clientX, clientY) {
+        var rect = fullSvg.getBoundingClientRect();
+        var nx = (clientX - rect.left) / rect.width;
+        var ny = (clientY - rect.top) / rect.height;
+        return { x: vb.x + nx * vb.w, y: vb.y + ny * vb.h };
+      }
+
+      function renderTargetBeacon() {
+        var layer = document.getElementById('fullBeaconLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        if (!activeTargetStation) return;
+        var b1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        b1.setAttribute('cx', activeTargetStation.x); b1.setAttribute('cy', activeTargetStation.y);
+        b1.setAttribute('r', '22'); b1.setAttribute('fill', 'none');
+        b1.setAttribute('stroke', '#E86A4A'); b1.setAttribute('stroke-width', '5');
+        b1.setAttribute('class', 'target-beacon');
+        layer.appendChild(b1);
+      }
+
+      function updateFontSizes() {
+        document.querySelectorAll('#fullLabelsLayer .station-label').forEach(function (t) {
+          var base = parseFloat(t.getAttribute('data-base-font') || '16');
+          t.setAttribute('font-size', (base * fontScale).toFixed(1));
+        });
+      }
 
       function drawFullMap() {
         var linesLayer = document.getElementById('fullLinesLayer');
@@ -1384,43 +1640,56 @@
         var lblLayer = document.getElementById('fullLabelsLayer');
         linesLayer.innerHTML = ''; stLayer.innerHTML = ''; lblLayer.innerHTML = '';
 
-        // Draw lines
+        // Thick high-contrast tracks
         linePolylines.forEach(function (lp) {
           var el = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
           el.setAttribute('points', lp.pts);
           el.setAttribute('fill', 'none');
           el.setAttribute('stroke', LINE_COLORS[lp.line]);
-          el.setAttribute('stroke-width', '8');
+          el.setAttribute('stroke-width', '11');
           el.setAttribute('stroke-linecap', 'round');
           el.setAttribute('stroke-linejoin', 'round');
           el.setAttribute('data-line-el', lp.line);
           linesLayer.appendChild(el);
         });
 
-        // Dashed future Yangsan line
+        // Dashed transfer connectors to Donghae Line (matches official Busan map)
+        var dhConnectors = [
+          { x1: 1235, y1: 940, x2: 140, y2: 1465, label: '' },
+          { x1: 1995, y1: 940, x2: 1015, y2: 1465, label: 'BEXCO 轉乘' },
+        ];
+        dhConnectors.forEach(function (cn) {
+          var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          ln.setAttribute('x1', cn.x1); ln.setAttribute('y1', cn.y1);
+          ln.setAttribute('x2', cn.x2); ln.setAttribute('y2', cn.y2);
+          ln.setAttribute('stroke', '#CBD5E1'); ln.setAttribute('stroke-width', '3');
+          ln.setAttribute('stroke-dasharray', '10 10');
+          linesLayer.appendChild(ln);
+        });
+
+        // Future Yangsan Line dashed reference
         var fl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
         fl.setAttribute('points', futureLine.pts);
         fl.setAttribute('fill', 'none');
         fl.setAttribute('stroke', '#94A3B8');
-        fl.setAttribute('stroke-width', '4');
-        fl.setAttribute('stroke-dasharray', '10 8');
+        fl.setAttribute('stroke-width', '5');
+        fl.setAttribute('stroke-dasharray', '12 10');
         linesLayer.appendChild(fl);
 
         var ftxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        ftxt.setAttribute('x', '840'); ftxt.setAttribute('y', '42');
-        ftxt.setAttribute('text-anchor', 'middle'); ftxt.setAttribute('font-size', '12');
+        ftxt.setAttribute('x', '1080'); ftxt.setAttribute('y', '38');
+        ftxt.setAttribute('text-anchor', 'middle'); ftxt.setAttribute('font-size', '17');
         ftxt.setAttribute('font-weight', '700'); ftxt.setAttribute('fill', '#64748B');
         ftxt.textContent = '梁山線延伸（虛線參考：2026/12/31 預定通車，12/4–12/6 尚未營運）';
         lblLayer.appendChild(ftxt);
 
-        // Label Donghae Line corridor
         var dht = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        dht.setAttribute('x', '140'); dht.setAttribute('y', '1015');
-        dht.setAttribute('font-size', '13'); dht.setAttribute('font-weight', '800'); dht.setAttribute('fill', '#008FD5');
-        dht.textContent = '東海線（廣域電鐵：釜田 ↔ 巨堤 ↔ 教大 ↔ BEXCO ↔ 松亭 ↔ 太和江）';
+        dht.setAttribute('x', '140'); dht.setAttribute('y', '1430');
+        dht.setAttribute('font-size', '19'); dht.setAttribute('font-weight', '800'); dht.setAttribute('fill', '#009fe3');
+        dht.textContent = '東海線（廣域電鐵：釜田 ↔ 巨堤 ↔ 釜山教育大學 ↔ BEXCO ↔ 松亭 ↔ 太和江）';
         lblLayer.appendChild(dht);
 
-        // Draw Stations
+        // Draw Bold Stations & Large Halo Labels
         allNodes.forEach(function (st) {
           if (st.skip) return;
           var color = LINE_COLORS[st.line] || '#0F3D5E';
@@ -1430,30 +1699,32 @@
 
           if (st.trip) {
             var pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            pulse.setAttribute('cx', st.x); pulse.setAttribute('cy', st.y); pulse.setAttribute('r', '13');
-            pulse.setAttribute('fill', 'none'); pulse.setAttribute('stroke', '#E86A4A'); pulse.setAttribute('stroke-width', '3');
+            pulse.setAttribute('cx', st.x); pulse.setAttribute('cy', st.y); pulse.setAttribute('r', '19');
+            pulse.setAttribute('fill', 'none'); pulse.setAttribute('stroke', '#E86A4A'); pulse.setAttribute('stroke-width', '4');
             pulse.setAttribute('class', 'trip-pulse');
             g.appendChild(pulse);
           }
 
           var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           c.setAttribute('cx', st.x); c.setAttribute('cy', st.y);
-          c.setAttribute('r', st.trip ? '10' : (st.transfer ? '9' : '5.5'));
+          c.setAttribute('r', st.trip ? '15' : (st.transfer ? '12' : '7.5'));
           c.setAttribute('fill', '#FFFFFF');
           c.setAttribute('stroke', st.trip ? '#E86A4A' : (st.transfer ? '#0F3D5E' : color));
-          c.setAttribute('stroke-width', st.trip || st.transfer ? '4' : '2.5');
+          c.setAttribute('stroke-width', st.trip ? '5.5' : (st.transfer ? '5' : '3.5'));
           c.setAttribute('class', 'station-dot');
           c.addEventListener('click', function () { selectStation(st); });
           g.appendChild(c);
           stLayer.appendChild(g);
 
+          var baseFont = st.trip ? 22 : (st.transfer ? 20 : 16);
           var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           var lx = st.x + st.dx, ly = st.y + st.dy;
           t.setAttribute('x', lx); t.setAttribute('y', ly);
           t.setAttribute('text-anchor', st.anchor);
-          t.setAttribute('font-size', st.trip ? '13.5' : (st.transfer ? '12.5' : '11'));
-          t.setAttribute('font-weight', st.trip || st.transfer ? '800' : '600');
-          t.setAttribute('fill', st.trip ? '#C2410C' : (st.transfer ? '#0F3D5E' : '#334155'));
+          t.setAttribute('data-base-font', String(baseFont));
+          t.setAttribute('font-size', (baseFont * fontScale).toFixed(1));
+          t.setAttribute('font-weight', st.trip || st.transfer ? '900' : '700');
+          t.setAttribute('fill', st.trip ? '#C2410C' : (st.transfer ? '#0F3D5E' : '#1E293B'));
           t.setAttribute('class', 'station-label cursor-pointer');
           t.setAttribute('data-st-line', (st.lines ? st.lines.join(',') : st.line));
           t.setAttribute('data-st-trip', st.trip ? '1' : '0');
@@ -1462,9 +1733,13 @@
           t.addEventListener('click', function () { selectStation(st); });
           lblLayer.appendChild(t);
         });
+
+        applyViewBox();
       }
 
       function selectStation(st) {
+        activeTargetStation = st;
+        renderTargetBeacon();
         var badges = (st.lines || [st.line]).map(function (ln) {
           return '<span class="px-2 py-0.5 rounded-full text-white text-[10px] font-bold" style="background:' + LINE_COLORS[ln] + '">' + LINE_NAMES[ln] + '</span>';
         }).join('');
@@ -1479,7 +1754,7 @@
           : '';
       }
 
-      // Line Filter Pills
+      // Line Filter Pills (highlights selected line with thicker stroke)
       document.querySelectorAll('.line-pill').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var f = btn.getAttribute('data-line-filter');
@@ -1489,7 +1764,9 @@
             b.classList.toggle('text-white', act);
           });
           document.querySelectorAll('[data-line-el]').forEach(function (el) {
-            el.classList.toggle('dimmed', f !== 'all' && f !== 'trip' && el.getAttribute('data-line-el') !== f);
+            var match = el.getAttribute('data-line-el') === f;
+            el.classList.toggle('dimmed', f !== 'all' && f !== 'trip' && !match);
+            el.setAttribute('stroke-width', (f !== 'all' && f !== 'trip' && match) ? '15' : '11');
           });
           document.querySelectorAll('[data-st-line]').forEach(function (el) {
             var lns = el.getAttribute('data-st-line').split(',');
@@ -1500,191 +1777,372 @@
         });
       });
 
-      // Zoom & Pan State
-      var mapScale = 1, mapTx = 0, mapTy = 0;
-      var transformG = document.getElementById('fullMapTransform');
-      function applyTransform() {
-        transformG.setAttribute('transform', 'translate(' + mapTx + ',' + mapTy + ') scale(' + mapScale + ')');
-      }
-      function clampZoom(z) { return Math.max(0.6, Math.min(3.5, z)); }
+      // Font Size Boost Buttons
+      document.querySelectorAll('.font-boost-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          fontScale = parseFloat(btn.getAttribute('data-font-scale')) || 1;
+          document.querySelectorAll('.font-boost-btn').forEach(function (b) {
+            var active = b === btn;
+            b.className = 'font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold transition ' + (active ? 'bg-ocean text-white' : 'text-slate-600 hover:bg-white');
+          });
+          updateFontSizes();
+        });
+      });
 
-      document.getElementById('btnZoomIn').addEventListener('click', function () { mapScale = clampZoom(mapScale * 1.25); applyTransform(); });
-      document.getElementById('btnZoomOut').addEventListener('click', function () { mapScale = clampZoom(mapScale / 1.25); applyTransform(); });
-      document.getElementById('btnZoomReset').addEventListener('click', function () { mapScale = 1; mapTx = 0; mapTy = 0; applyTransform(); });
+      // District Quick-Jump Zoom Buttons
+      var districtZones = {
+        all: { x: MAP_W / 2, y: MAP_H / 2, pct: 100 },
+        airport: { x: 520, y: 860, pct: 360 },
+        seomyeon: { x: 1320, y: 810, pct: 380 },
+        nampo: { x: 960, y: 1230, pct: 400 },
+        haeundae: { x: 1960, y: 960, pct: 380 },
+        songjeong: { x: 1280, y: 1470, pct: 400 },
+        north: { x: 1250, y: 420, pct: 320 },
+      };
+      document.querySelectorAll('.zone-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var z = districtZones[btn.getAttribute('data-zone')];
+          if (z) centerOnSvgPoint(z.x, z.y, z.pct);
+        });
+      });
 
+      // Zoom Buttons (1.45x per click!) & Slider
+      document.getElementById('btnZoomIn').addEventListener('click', function () {
+        var curPct = (MAP_W / vb.w) * 100;
+        zoomAtSvgPoint(curPct * 1.45, vb.x + vb.w / 2, vb.y + vb.h / 2);
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', function () {
+        var curPct = (MAP_W / vb.w) * 100;
+        zoomAtSvgPoint(curPct / 1.45, vb.x + vb.w / 2, vb.y + vb.h / 2);
+      });
+      document.getElementById('btnZoomReset').addEventListener('click', function () {
+        vb.x = 0; vb.y = 0; vb.w = MAP_W; vb.h = MAP_H;
+        applyViewBox();
+      });
+      zoomSlider.addEventListener('input', function (e) {
+        var pct = parseFloat(e.target.value) || 100;
+        zoomAtSvgPoint(pct, vb.x + vb.w / 2, vb.y + vb.h / 2);
+      });
+
+      // iOS Safari-Compatible CSS Fullscreen Modal with body scroll lock
       var btnFs = document.getElementById('btnFullscreen');
       var fullCard = document.getElementById('fullMapCard');
       btnFs.addEventListener('click', function () {
         var isFs = fullCard.classList.toggle('map-fullscreen');
-        btnFs.textContent = isFs ? '✕ 退出全螢幕' : '⛶ 全螢幕檢視';
+        document.body.style.overflow = isFs ? 'hidden' : '';
+        btnFs.textContent = isFs ? '✕ 關閉全螢幕' : '⛶ 全螢幕放大瀏覽';
+        btnFs.classList.toggle('bg-coral', isFs);
+        btnFs.classList.toggle('bg-ocean', !isFs);
       });
 
-      // Drag Pan (Mouse + Touch)
-      var vp = document.getElementById('subwayViewport');
-      var isDragging = false, startX = 0, startY = 0;
+      // Drag Pan + Mouse Wheel Zoom + 2-Finger Pinch Zoom + Double-Tap 2x Zoom
+      var activePointers = new Map();
+      var dragStartVb = null;
+      var dragStartPt = null;
+      var pinchStartDist = 0;
+      var pinchStartVb = null;
+      var lastTapTime = 0;
+
+      function getPointerDist() {
+        var pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        var dx = pts[0].clientX - pts[1].clientX;
+        var dy = pts[0].clientY - pts[1].clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+      function getPointerMid() {
+        var pts = Array.from(activePointers.values());
+        return { x: (pts[0].clientX + pts[1].clientX) / 2, y: (pts[0].clientY + pts[1].clientY) / 2 };
+      }
+
       vp.addEventListener('pointerdown', function (e) {
-        if (e.target.classList.contains('station-dot')) return;
-        isDragging = true; startX = e.clientX - mapTx; startY = e.clientY - mapTy;
+        if (e.target.classList.contains('station-dot') || e.target.classList.contains('station-label')) return;
+        vp.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+
+        if (activePointers.size === 1) {
+          var now = Date.now();
+          if (now - lastTapTime < 280) {
+            var sp = clientToSvg(e.clientX, e.clientY);
+            zoomAtSvgPoint(((MAP_W / vb.w) * 100) * 2, sp.x, sp.y);
+            lastTapTime = 0;
+            return;
+          }
+          lastTapTime = now;
+          dragStartPt = { clientX: e.clientX, clientY: e.clientY };
+          dragStartVb = { x: vb.x, y: vb.y, w: vb.w, h: vb.h };
+        } else if (activePointers.size === 2) {
+          pinchStartDist = getPointerDist();
+          pinchStartVb = { x: vb.x, y: vb.y, w: vb.w, h: vb.h };
+        }
       });
-      window.addEventListener('pointermove', function (e) {
-        if (!isDragging) return;
-        mapTx = e.clientX - startX; mapTy = e.clientY - startY;
-        applyTransform();
+
+      vp.addEventListener('pointermove', function (e) {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+
+        if (activePointers.size === 1 && dragStartPt && dragStartVb) {
+          var rect = fullSvg.getBoundingClientRect();
+          var dx = (e.clientX - dragStartPt.clientX) * (vb.w / rect.width);
+          var dy = (e.clientY - dragStartPt.clientY) * (vb.h / rect.height);
+          vb.x = dragStartVb.x - dx;
+          vb.y = dragStartVb.y - dy;
+          applyViewBox();
+        } else if (activePointers.size === 2 && pinchStartDist > 0 && pinchStartVb) {
+          var dist = getPointerDist();
+          var ratio = pinchStartDist / dist;
+          var mid = getPointerMid();
+          var rect2 = fullSvg.getBoundingClientRect();
+          var nx = (mid.x - rect2.left) / rect2.width;
+          var ny = (mid.y - rect2.top) / rect2.height;
+          var svgMidX = pinchStartVb.x + nx * pinchStartVb.w;
+          var svgMidY = pinchStartVb.y + ny * pinchStartVb.h;
+          vb.w = pinchStartVb.w * ratio;
+          vb.h = pinchStartVb.h * ratio;
+          vb.x = svgMidX - nx * vb.w;
+          vb.y = svgMidY - ny * vb.h;
+          applyViewBox();
+        }
       });
-      window.addEventListener('pointerup', function () { isDragging = false; });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchStartDist = 0;
+        if (activePointers.size === 0) { dragStartPt = null; dragStartVb = null; }
+      }
+      vp.addEventListener('pointerup', endPointer);
+      vp.addEventListener('pointercancel', endPointer);
+
+      // Smooth mouse wheel zoom anchored at cursor
       vp.addEventListener('wheel', function (e) {
-        if (!e.ctrlKey) return;
         e.preventDefault();
-        mapScale = clampZoom(e.deltaY < 0 ? mapScale * 1.15 : mapScale / 1.15);
-        applyTransform();
+        var sp = clientToSvg(e.clientX, e.clientY);
+        var curPct = (MAP_W / vb.w) * 100;
+        zoomAtSvgPoint(e.deltaY < 0 ? curPct * 1.2 : curPct / 1.2, sp.x, sp.y);
       }, { passive: false });
 
-      // Station Search Autocomplete
+      // Station Search Autocomplete -> Auto-Zoom straight to 450%!
       var stInput = document.getElementById('stationSearchInput');
       var stDrop = document.getElementById('stationSearchDropdown');
+      function jumpToStation(st) {
+        selectStation(st);
+        centerOnSvgPoint(st.x, st.y, 450);
+        stDrop.classList.add('hidden');
+        stInput.value = st.name;
+      }
       stInput.addEventListener('input', function () {
         var q = stInput.value.trim().toLowerCase();
         if (!q) { stDrop.classList.add('hidden'); return; }
-        var hits = allNodes.filter(function (s) { return !s.skip && (s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.indexOf(q) !== -1)); }).slice(0, 10);
+        var hits = allNodes.filter(function (s) {
+          return !s.skip && (s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.toLowerCase().indexOf(q) !== -1));
+        }).slice(0, 12);
         if (!hits.length) { stDrop.classList.add('hidden'); return; }
         stDrop.innerHTML = '';
         hits.forEach(function (st) {
           var item = document.createElement('button');
           item.type = 'button';
-          item.className = 'w-full text-left px-3.5 py-2 hover:bg-ocean-light text-xs font-bold text-slate-800 flex items-center justify-between border-b border-slate-100 last:border-0';
+          item.className = 'w-full text-left px-3.5 py-2.5 hover:bg-ocean-light text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-between border-b border-slate-100 last:border-0';
           item.innerHTML = '<span>' + (st.trip ? '★ ' : '') + st.name + '</span><span class="text-[11px] text-slate-400">' + (st.code || LINE_NAMES[st.line]) + '</span>';
-          item.addEventListener('click', function () {
-            selectStation(st);
-            mapScale = 2;
-            mapTx = 925 - st.x * mapScale;
-            mapTy = 590 - st.y * mapScale;
-            applyTransform();
-            stDrop.classList.add('hidden');
-            stInput.value = st.name;
-          });
+          item.addEventListener('click', function () { jumpToStation(st); });
           stDrop.appendChild(item);
         });
         stDrop.classList.remove('hidden');
       });
+      stInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var q = stInput.value.trim().toLowerCase();
+          var first = allNodes.find(function (s) {
+            return !s.skip && (s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.toLowerCase().indexOf(q) !== -1));
+          });
+          if (first) jumpToStation(first);
+        }
+      });
 
-      // Map 2-Tab Switcher
+      document.addEventListener('click', function (e) {
+        if (!stInput.contains(e.target) && !stDrop.contains(e.target)) {
+          stDrop.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && fullCard.classList.contains('map-fullscreen')) {
+          btnFs.click();
+        }
+      });
+
+      // Full / Compact Subway Map Mode Switcher
       document.querySelectorAll('.map-mode-tab').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var mode = btn.getAttribute('data-map-mode');
-          document.getElementById('fullMapCard').classList.toggle('hidden', mode !== 'full');
-          document.getElementById('compactMapCard').classList.toggle('hidden', mode !== 'compact');
+          var isFull = mode === 'full';
+          fullCard.classList.toggle('hidden', !isFull);
+          document.getElementById('compactMapCard').classList.toggle('hidden', isFull);
           document.querySelectorAll('.map-mode-tab').forEach(function (b) {
             var active = b.getAttribute('data-map-mode') === mode;
-            b.className = 'map-mode-tab px-4 py-2 rounded-xl text-sm font-bold transition ' + (active ? 'bg-ocean text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-ocean/40');
+            b.className = 'map-mode-tab px-4 py-2 rounded-xl text-sm font-bold transition ' +
+              (active ? 'bg-ocean text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-ocean/40');
           });
         });
       });
 
-      // Render Compact Trip Map Stations
+      // Compact Trip Route Map
       function renderCompactMap() {
         var layer = document.getElementById('compactStationsLayer');
-        var pts = [
-          { n: '機場站', x: 60, y: 145, c: '#7D3F98', dy: -16 }, { n: '沙上站', x: 170, y: 145, c: '#0F3D5E', dy: -16 },
-          { n: '札嘎其', x: 80, y: 250, c: '#EA5A3A', dy: 24 }, { n: '南浦站', x: 145, y: 250, c: '#EA5A3A', dy: 24 },
-          { n: '西面', x: 310, y: 145, c: '#0F3D5E', dy: -16 }, { n: '蓮山站', x: 540, y: 68, c: '#0F3D5E', dy: -16 },
-          { n: '金蓮山', x: 420, y: 145, c: '#2EB04A', dy: 26 }, { n: '廣安站', x: 500, y: 145, c: '#2EB04A', dy: 26 },
-          { n: '水營', x: 585, y: 145, c: '#0F3D5E', dy: 26 }, { n: 'Centum City', x: 650, y: 145, c: '#2EB04A', dy: -16 },
-          { n: '海雲臺', x: 820, y: 145, c: '#2EB04A', dy: 26 }, { n: '松亭', x: 825, y: 285, c: '#008FD5', dy: 22 },
+        if (!layer) return;
+        layer.innerHTML = '';
+
+        var compactStops = [
+          { name: '機場', x: 60, y: 145, line: 'G', trip: true, dy: -16 },
+          { name: '沙上', x: 170, y: 145, line: '2', transfer: true, trip: true, dy: 24 },
+          { name: '西面', x: 310, y: 145, line: '1', transfer: true, dy: -16 },
+          { name: '金蓮山', x: 460, y: 145, line: '2', trip: true, dy: 24 },
+          { name: '廣安', x: 525, y: 145, line: '2', trip: true, dy: -16 },
+          { name: '水營', x: 585, y: 145, line: '2', transfer: true, dy: 24 },
+          { name: 'Centum City', x: 650, y: 145, line: '2', trip: true, dy: -16 },
+          { name: 'BEXCO', x: 710, y: 145, line: '2', dy: 22 },
+          { name: '冬柏', x: 765, y: 145, line: '2', dy: -16 },
+          { name: '海雲臺', x: 820, y: 145, line: '2', trip: true, dy: 24 },
+          { name: '札嘎其', x: 80, y: 250, line: '1', trip: true, dy: 24 },
+          { name: '南浦', x: 145, y: 250, line: '1', trip: true, dy: -16 },
+          { name: '中央', x: 205, y: 250, line: '1', dy: 22 },
+          { name: '釜山站', x: 260, y: 250, line: '1', dy: -16 },
+          { name: '蓮山', x: 540, y: 68, line: '1', transfer: true, trip: true, dy: -18 },
+          { name: '東萊', x: 620, y: 68, line: '1', dy: -16 },
+          { name: 'BEXCO(東海)', x: 710, y: 285, line: 'D', dy: 24 },
+          { name: '松亭', x: 825, y: 285, line: 'D', trip: true, dy: -16 },
         ];
-        pts.forEach(function (p) {
+
+        compactStops.forEach(function (st) {
+          var color = LINE_COLORS[st.line] || '#0F3D5E';
           var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', '9');
-          c.setAttribute('fill', '#FFF'); c.setAttribute('stroke', p.c); c.setAttribute('stroke-width', '4');
-          layer.appendChild(c);
+          c.setAttribute('cx', st.x);
+          c.setAttribute('cy', st.y);
+          c.setAttribute('r', st.trip ? '10' : (st.transfer ? '8' : '6'));
+          c.setAttribute('fill', '#FFFFFF');
+          c.setAttribute('stroke', st.trip ? '#E86A4A' : (st.transfer ? '#0F3D5E' : color));
+          c.setAttribute('stroke-width', st.trip ? '4' : '3');
+          c.setAttribute('class', 'station-dot');
+
           var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t.setAttribute('x', p.x); t.setAttribute('y', p.y + p.dy); t.setAttribute('text-anchor', 'middle');
-          t.setAttribute('font-size', '12'); t.setAttribute('font-weight', '800'); t.setAttribute('fill', '#0F3D5E');
-          t.textContent = p.n;
+          t.setAttribute('x', st.x);
+          t.setAttribute('y', st.y + (st.dy || -16));
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('font-size', st.trip ? '13' : '11');
+          t.setAttribute('font-weight', st.trip || st.transfer ? '800' : '600');
+          t.setAttribute('fill', st.trip ? '#C2410C' : '#334155');
+          t.setAttribute('class', 'station-label cursor-pointer');
+          t.textContent = (st.trip ? '★ ' : '') + st.name;
+
+          function onPick() {
+            var info = tripDetails[st.name];
+            document.getElementById('compactDetailTitle').textContent = (st.trip ? '★ ' : '') + st.name + '站';
+            document.getElementById('compactDetailDesc').textContent = info
+              ? info.desc
+              : (st.transfer ? '主要轉乘站，可搭配上方路線色標轉乘。' : LINE_NAMES[st.line] + ' 沿線站點。');
+            document.getElementById('compactDetailLinks').innerHTML = (info && info.links.length)
+              ? info.links.map(function (l) {
+                  return '<a href="' + l.url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-naver text-white text-xs font-bold hover:bg-naver-dark transition">' + l.label + ' ↗</a>';
+                }).join('')
+              : '';
+          }
+
+          c.addEventListener('click', onPick);
+          t.addEventListener('click', onPick);
+          layer.appendChild(c);
           layer.appendChild(t);
         });
       }
 
-      /* ---------- 7. ALL 19 NAVER MAP DIRECTORY ---------- */
-      var allLinks = [
-        { name: '沙上站豬肉湯飯', cat: '美食', day: 'Day 1', url: 'https://naver.me/GSDAGzz5' },
-        { name: '安可飯店（海雲台）', cat: '住宿', day: 'Day 1', url: 'https://naver.me/xoG62wKo' },
-        { name: '藍線公園 尾浦站', cat: '交通站點', day: 'Day 1', url: 'https://naver.me/FafyrnAe' },
-        { name: '藍線公園 松亭站', cat: '交通站點', day: 'Day 1', url: 'https://naver.me/GEXhttm0' },
-        { name: '鮑魚粥', cat: '美食', day: 'Day 1', url: 'https://naver.me/xmxIC4Fn' },
-        { name: '海東龍宮寺', cat: '景點', day: 'Day 1', url: 'https://naver.me/58NdWaSm' },
-        { name: 'Skyline Luge 釜山斜坡滑車', cat: '景點', day: 'Day 1', url: 'https://naver.me/IDFUcLWo' },
-        { name: '藍線公園 青沙浦站', cat: '交通站點', day: 'Day 1', url: 'https://naver.me/xq3aEIjM' },
-        { name: '水邊最高豬肉湯飯', cat: '美食', day: 'Day 1', url: 'https://naver.me/GeUR5KSp' },
-        { name: '河豚湯', cat: '美食', day: 'Day 2', url: 'https://naver.me/FJbWRcbc' },
-        { name: 'Allsunday 貝果（廣安里）', cat: '美食', day: 'Day 2', url: 'https://naver.me/5WOQqri9' },
-        { name: 'Matgo Yeonsan 市政府總店', cat: '美食', day: 'Day 2', url: 'https://naver.me/5PWXqZRW' },
-        { name: '南浦站住宿', cat: '住宿', day: 'Day 2', url: 'https://naver.me/GG7ZDJMi' },
-        { name: '獵奇辣炒年糕（外送）', cat: '美食', day: 'Day 2', url: 'https://naver.me/Fjbn7rrA' },
-        { name: '龍頭山公園', cat: '景點', day: 'Day 3', url: 'https://naver.me/GbDFYSR5' },
-        { name: '明星一隻雞', cat: '美食', day: 'Day 3', url: 'https://naver.me/G0DXkbNR' },
-        { name: 'Arte Museum 釜山', cat: '景點', day: 'Day 3', url: 'https://naver.me/FIfsvnna' },
-        { name: '國際市場甜點', cat: '美食', day: 'Day 3', url: 'https://naver.me/5Q37Gov0' },
-        { name: '紅油短 炸醬麵', cat: '美食', day: 'Day 3', url: 'https://naver.me/5ssTlOWt' },
+      /* ---------- 7. SEARCHABLE NAVER MAP DIRECTORY (19 UNIQUE LINKS) ---------- */
+      var directoryData = [
+        { name: '沙上站豬肉湯飯', day: 'Day 1', cats: ['美食'], note: '下飛機搭輕軌至沙上站步行前往享用早餐。', url: 'https://naver.me/GSDAGzz5' },
+        { name: '安可飯店（海雲台）', day: 'Day 1 / Day 2', cats: ['住宿'], note: 'Day 1–2 住宿，抵達寄放行李、晚上休息。', url: 'https://naver.me/xoG62wKo' },
+        { name: '尾浦站（藍線公園）', day: 'Day 1', cats: ['交通站點', '景點'], note: '海岸列車起站／膠囊列車終點站。', url: 'https://naver.me/FafyrnAe' },
+        { name: '松亭站（藍線公園）', day: 'Day 1', cats: ['交通站點', '景點'], note: '海岸列車松亭站，鄰近鮑魚粥與機張景點。', url: 'https://naver.me/GEXhttm0' },
+        { name: '鮑魚粥', day: 'Day 1', cats: ['美食'], note: '從松亭搭計程車前往享用午餐。', url: 'https://naver.me/xmxIC4Fn' },
+        { name: '海東龍宮寺', day: 'Day 1', cats: ['景點'], note: '釜山知名海邊寺廟，飯後搭計程車前往。', url: 'https://naver.me/58NdWaSm' },
+        { name: 'Skyline Luge 釜山斜坡滑車', day: 'Day 1', cats: ['景點'], note: '海東龍宮寺步行可達（可用 VBP）。', url: 'https://naver.me/IDFUcLWo' },
+        { name: '青沙浦站（藍線公園）', day: 'Day 1', cats: ['交通站點', '景點'], note: '海岸列車下車、轉搭天空膠囊列車返回尾浦站。', url: 'https://naver.me/xq3aEIjM' },
+        { name: '水邊最高豬肉湯飯', day: 'Day 1', cats: ['美食'], note: '海雲台海邊散步後享用晚餐。', url: 'https://naver.me/GeUR5KSp' },
+        { name: '河豚湯', day: 'Day 2', cats: ['美食'], note: '海雲台起床後步行前往的早餐選擇。', url: 'https://naver.me/FJbWRcbc' },
+        { name: 'Allsunday 貝果', day: 'Day 2', cats: ['美食'], note: '廣安里海邊看海吃貝果（廣安站步行）。', url: 'https://naver.me/5WOQqri9' },
+        { name: 'Matgo Yeonsan 市政府總店', day: 'Day 2', cats: ['美食'], note: '蓮山站烤肉｜地址：釜山廣域市 蓮堤區 蓮山洞 603-23。', url: 'https://naver.me/5PWXqZRW' },
+        { name: '南浦站住宿', day: 'Day 2 / Day 3', cats: ['住宿'], note: 'Day 2 晚間移宿放行李，Day 3 回程取行李。', url: 'https://naver.me/GG7ZDJMi' },
+        { name: '獵奇辣炒年糕', day: 'Day 2', cats: ['美食'], note: '逛完樂天超市後用外送民族（Baemin）叫外送。', url: 'https://naver.me/Fjbn7rrA' },
+        { name: '龍頭山公園', day: 'Day 3', cats: ['景點'], note: '南浦飯店附近有手扶梯上山（釜山塔可用 VBP）。', url: 'https://naver.me/GbDFYSR5' },
+        { name: '明星一隻雞', day: 'Day 3', cats: ['美食'], note: '快 11:00 步行前往吃午餐。', url: 'https://naver.me/G0DXkbNR' },
+        { name: 'Arte Museum 釜山', day: 'Day 3', cats: ['景點'], note: '影島區沉浸式展覽（可用 VBP，週日屬假日票價）。', url: 'https://naver.me/FIfsvnna' },
+        { name: '國際市場甜點', day: 'Day 3', cats: ['美食'], note: '札嘎其站／國際市場內推薦甜點。', url: 'https://naver.me/5Q37Gov0' },
+        { name: '紅油短', day: 'Day 3', cats: ['美食'], note: '札嘎其・南浦商圈炸醬麵。', url: 'https://naver.me/5ssTlOWt' },
       ];
 
-      var activeCat = '全部', dirQuery = '';
+      var dirCategory = '全部';
+      var dirSearch = '';
+
       function renderDirectory() {
         var grid = document.getElementById('directoryGrid');
+        if (!grid) return;
         grid.innerHTML = '';
-        var filtered = allLinks.filter(function (i) {
-          var mc = activeCat === '全部' || i.cat === activeCat || i.day === activeCat;
-          var q = dirQuery.trim().toLowerCase();
-          var ms = !q || (i.name + i.cat + i.day).toLowerCase().indexOf(q) !== -1;
-          return mc && ms;
+        var q = dirSearch.trim().toLowerCase();
+
+        var filtered = directoryData.filter(function (item) {
+          var matchCat = dirCategory === '全部' ||
+            (dirCategory.indexOf('Day ') === 0 ? item.day.indexOf(dirCategory) !== -1 : item.cats.indexOf(dirCategory) !== -1);
+          if (!matchCat) return false;
+          if (!q) return true;
+          return (item.name + ' ' + item.day + ' ' + item.cats.join(' ') + ' ' + item.note).toLowerCase().indexOf(q) !== -1;
         });
+
         if (!filtered.length) {
-          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">找不到符合條件的連結</div>';
+          grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm font-semibold text-slate-400">找不到符合條件的地圖連結</div>';
           return;
         }
+
         filtered.forEach(function (item) {
-          var card = document.createElement('div');
-          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3';
-          card.innerHTML = '<div><div class="flex items-center justify-between gap-2 mb-1.5"><span class="px-2 py-0.5 rounded-md bg-ocean-light text-ocean text-[11px] font-bold">' + item.cat + '</span><span class="text-[11px] font-semibold text-slate-400">' + item.day + '</span></div><h4 class="font-bold text-sm text-slate-800">' + item.name + '</h4></div>' +
-            '<div class="flex items-center gap-2"><a href="' + item.url + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-naver hover:bg-naver-dark text-white text-xs font-bold transition">開啟地圖 ↗</a>' +
-            '<button type="button" data-copy-url="' + item.url + '" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">複製</button></div>';
+          var card = document.createElement('article');
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3';
+          var catBadges = item.cats.map(function (c) {
+            return '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">' + c + '</span>';
+          }).join('');
+
+          card.innerHTML =
+            '<div>' +
+              '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">' +
+                '<span class="px-2 py-0.5 rounded-full bg-ocean-light text-ocean text-[10px] font-extrabold">' + item.day + '</span>' +
+                catBadges +
+              '</div>' +
+              '<h3 class="text-sm sm:text-base font-extrabold text-slate-900">' + item.name + '</h3>' +
+              '<p class="text-xs text-slate-500 mt-1 leading-relaxed">' + item.note + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 pt-2 border-t border-slate-100">' +
+              '<a href="' + item.url + '" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-naver hover:bg-naver-dark text-white text-xs font-bold transition">Naver Map ↗</a>' +
+              '<button type="button" data-copy-url="' + item.url + '" class="px-3 py-2 rounded-xl bg-sand border border-slate-200 hover:border-ocean text-ocean text-xs font-bold transition">複製連結</button>' +
+            '</div>';
           grid.appendChild(card);
         });
-        grid.querySelectorAll('[data-copy-url]').forEach(function (b) {
-          b.addEventListener('click', function () { copyText(b.getAttribute('data-copy-url'), '已複製 Naver Map 連結'); });
+
+        grid.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            copyText(btn.getAttribute('data-copy-url'), '已複製 Naver Map 連結！');
+          });
         });
       }
 
+      document.getElementById('dirSearchInput').addEventListener('input', function (e) {
+        dirSearch = e.target.value;
+        renderDirectory();
+      });
+
       document.querySelectorAll('.dir-cat-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          activeCat = btn.getAttribute('data-cat');
+          dirCategory = btn.getAttribute('data-cat');
           document.querySelectorAll('.dir-cat-btn').forEach(function (b) {
-            var act = b.getAttribute('data-cat') === activeCat;
-            b.className = 'dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold transition ' + (act ? 'bg-ocean text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+            var active = b.getAttribute('data-cat') === dirCategory;
+            b.className = 'dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold transition ' +
+              (active ? 'bg-ocean text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
           });
           renderDirectory();
         });
-      });
-      document.getElementById('dirSearchInput').addEventListener('input', function (e) { dirQuery = e.target.value; renderDirectory(); });
-
-      /* ---------- Hero Copy & Share ---------- */
-      document.getElementById('btnCopySummary').addEventListener('click', function () {
-        var lines = ['【釜山三日輕旅行 2026】2026.12.04（五）– 12.06（日）', ''];
-        itineraryDays.forEach(function (d) {
-          lines.push('=== ' + d.label + ' ' + d.date + ' | ' + d.theme + ' ===');
-          d.stops.forEach(function (s) {
-            lines.push(s.num + '. ' + s.title);
-            if (s.links) s.links.forEach(function (l) { lines.push('   - ' + l.label + ': ' + l.url); });
-          });
-          lines.push('');
-        });
-        copyText(lines.join('\n'), '已複製完整行程文字！');
-      });
-      document.getElementById('btnShare').addEventListener('click', function () {
-        if (navigator.share) {
-          navigator.share({ title: '釜山三日輕旅行 2026', text: '2026.12.04 - 12.06 釜山三日輕旅行完整手冊', url: window.location.href }).catch(function () {});
-        } else {
-          copyText(window.location.href, '已複製網站連結！');
-        }
       });
 
       /* ---------- Init ---------- */
