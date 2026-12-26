@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>釜山三日輕旅行 2026 | Busan 3-Day Travel Handbook</title>
+  <meta name="description" content="2026.12.04 - 12.06 釜山三日輕旅行完整手冊：航班資訊、行前清單、海雲台與南浦每日行程、Naver Map 一鍵直達、釜山地鐵轉乘速查。" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: '#F7F9FB',
+            ocean: '#0F3D5E',
+            'ocean-dark': '#092940',
+            'ocean-light': '#E8F0F5',
+            coral: '#E86A4A',
+            'coral-dark': '#D15536',
+            naver: '#03C75A',
+            'naver-dark': '#02A84C',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #F7F9FB;
+      color: #1E293B;
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+    /* Hide scrollbar for horizontal pill nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Boarding pass ticket perforation */
+    .ticket-divider {
+      position: relative;
+      border-top: 2px dashed #CBD5E1;
+    }
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #F7F9FB;
+      border: 1px solid #E2E8F0;
+    }
+    .ticket-divider::before {
+      left: -29px;
+    }
+    .ticket-divider::after {
+      right: -29px;
+    }
+    /* Subtle card hover */
+    .stop-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .stop-card:hover {
+      box-shadow: 0 10px 25px -5px rgba(15, 61, 94, 0.08), 0 4px 10px -6px rgba(15, 61, 94, 0.05);
+    }
+    .stop-card.is-done {
+      opacity: 0.72;
+      background-color: #F8FAFC;
+    }
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+    /* Subway station pulse on active */
+    .station-node {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .station-node:hover {
+      transform: scale(1.22);
+    }
+    /* Hero subtle wave pattern */
+    .hero-bg {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(232, 106, 74, 0.28), transparent 36%),
+        radial-gradient(circle at 12% 88%, rgba(3, 199, 90, 0.16), transparent 40%),
+        linear-gradient(135deg, #0F3D5E 0%, #092940 60%, #114A6E 100%);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-coral/20 selection:text-ocean">
+
+  <!-- ==================== 1. HERO SECTION ==================== -->
+  <header id="overview" class="hero-bg text-white relative overflow-hidden">
+    <!-- Decorative coastal SVG wave -->
+    <svg class="absolute bottom-0 left-0 right-0 w-full h-10 sm:h-14 text-sand pointer-events-none" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+      <path d="M0,40 C240,85 480,5 720,42 C960,78 1200,12 1440,48 L1440,80 L0,80 Z"></path>
+    </svg>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14 sm:pb-20 relative z-10">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide border border-white/20">
+          <span class="w-2 h-2 rounded-full bg-coral animate-pulse"></span>
+          BUSAN 2026 HANDBOOK
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-white/90">
+          3天2夜
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-white/90">
+          海雲台 + 南浦雙宿
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-naver/25 border border-naver/40 text-xs font-semibold text-white">
+          Naver Map 一鍵直達
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+        釜山三日輕旅行
+      </h1>
+      <p class="mt-3 text-base sm:text-lg text-white/85 font-medium flex items-center gap-2">
+        <svg class="w-5 h-5 text-coral shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        2026.12.04 (週五) – 2026.12.06 (週日)
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="mt-7 flex flex-wrap gap-3">
+        <button id="btnCopySummary" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-coral hover:bg-coral-dark active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-coral/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          複製行程文字
+        </button>
+        <button id="btnShare" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 active:scale-[0.98] backdrop-blur-sm border border-white/25 text-white font-bold text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          分享網站
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY PILL NAV ==================== -->
+  <nav aria-label="頁面導覽" class="sticky top-0 z-40 bg-sand/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5">
+        <a href="#overview" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-ocean text-white transition">總覽</a>
+        <a href="#flights" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:text-ocean transition">航班</a>
+        <a href="#checklist" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:text-ocean transition">行前</a>
+        <a href="#itinerary" data-jump-day="day1" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:text-ocean transition">Day 1</a>
+        <a href="#itinerary" data-jump-day="day2" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:text-ocean transition">Day 2</a>
+        <a href="#itinerary" data-jump-day="day3" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:text-ocean transition">Day 3</a>
+        <a href="#subway" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:text-ocean transition">地鐵圖</a>
+        <a href="#directory" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:text-ocean transition">全部連結</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-12 sm:space-y-14">
+
+    <!-- ==================== 2. FLIGHT BOARDING PASS CARDS ==================== -->
+    <section id="flights" class="scroll-mt-20">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
+            <svg class="w-6 h-6 text-coral" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-.3.8 5.2 3.1-3.1 3.1-2-.4-.7.7 2.8 1.5 1.5 2.8.7-.7-.4-2 3.1-3.1 3.1 5.2.8-.3c.5-.2.8-.6.7-1.1z"/>
+            </svg>
+            航班資訊
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">登機口資訊可能因機場情況而異，請以現場電子顯示看板為準。</p>
+        </div>
+
+        <!-- Mask / Show Booking Code Toggle -->
+        <button id="btnToggleCodes" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-ocean/40 text-xs sm:text-sm font-semibold text-ocean shadow-sm transition">
+          <svg id="eyeIcon" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span id="toggleCodesText">隱藏訂票代碼</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Outbound Boarding Pass -->
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-ocean text-white px-5 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-coral text-[11px] font-bold tracking-wider">去程</span>
+              <span class="font-bold tracking-wide text-sm">7C6164</span>
+            </div>
+            <span class="text-xs text-white/85 font-medium">2026.12.04 (週五)</span>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-left">
+                <div class="text-2xl sm:text-3xl font-black text-ocean">02:50</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">台北（桃園）</div>
+                <div class="text-xs text-slate-500">第一航廈</div>
+              </div>
+              <div class="flex-1 flex flex-col items-center px-2">
+                <span class="text-[11px] font-semibold text-slate-400 mb-1">直飛</span>
+                <div class="w-full flex items-center">
+                  <span class="w-2 h-2 rounded-full bg-ocean"></span>
+                  <div class="flex-1 h-[2px] bg-slate-200 relative">
+                    <svg class="w-4 h-4 text-coral absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                    </svg>
+                  </div>
+                  <span class="w-2 h-2 rounded-full bg-coral"></span>
+                </div>
+                <span class="text-[11px] font-medium text-slate-400 mt-1">STANDARD</span>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl sm:text-3xl font-black text-ocean">06:10</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">釜山</div>
+                <div class="text-xs text-slate-500">國際航廈</div>
+              </div>
+            </div>
+
+            <div class="ticket-divider my-4"></div>
+
+            <div class="grid grid-cols-4 gap-2 text-xs">
+              <div>
+                <div class="text-slate-400 font-medium">訂票代碼</div>
+                <div class="font-bold text-ocean mt-0.5 tracking-wider booking-code" data-code="FI3W3H">FI3W3H</div>
+              </div>
+              <div>
+                <div class="text-slate-400 font-medium">參考登機門</div>
+                <div class="font-bold text-slate-800 mt-0.5">B4</div>
+              </div>
+              <div>
+                <div class="text-slate-400 font-medium">人數</div>
+                <div class="font-bold text-slate-800 mt-0.5">1</div>
+              </div>
+              <div class="text-right">
+                <div class="text-slate-400 font-medium">訂票日</div>
+                <div class="font-semibold text-slate-700 mt-0.5">11.14(六)</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Return Boarding Pass -->
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-ocean-dark text-white px-5 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-naver text-[11px] font-bold tracking-wider">回程</span>
+              <span class="font-bold tracking-wide text-sm">7C6163</span>
+            </div>
+            <span class="text-xs text-white/85 font-medium">2026.12.06 (週日)</span>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-left">
+                <div class="text-2xl sm:text-3xl font-black text-ocean">22:00</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">釜山</div>
+                <div class="text-xs text-slate-500">國際航廈</div>
+              </div>
+              <div class="flex-1 flex flex-col items-center px-2">
+                <span class="text-[11px] font-semibold text-slate-400 mb-1">直飛</span>
+                <div class="w-full flex items-center">
+                  <span class="w-2 h-2 rounded-full bg-ocean"></span>
+                  <div class="flex-1 h-[2px] bg-slate-200 relative">
+                    <svg class="w-4 h-4 text-naver absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                    </svg>
+                  </div>
+                  <span class="w-2 h-2 rounded-full bg-naver"></span>
+                </div>
+                <span class="text-[11px] font-medium text-slate-400 mt-1">STANDARD</span>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl sm:text-3xl font-black text-ocean">23:50</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">台北（桃園）</div>
+                <div class="text-xs text-slate-500">第一航廈</div>
+              </div>
+            </div>
+
+            <div class="ticket-divider my-4"></div>
+
+            <div class="grid grid-cols-4 gap-2 text-xs">
+              <div>
+                <div class="text-slate-400 font-medium">訂票代碼</div>
+                <div class="font-bold text-ocean mt-0.5 tracking-wider booking-code" data-code="PKU5JR">PKU5JR</div>
+              </div>
+              <div>
+                <div class="text-slate-400 font-medium">參考登機門</div>
+                <div class="font-bold text-slate-800 mt-0.5">11</div>
+              </div>
+              <div>
+                <div class="text-slate-400 font-medium">人數</div>
+                <div class="font-bold text-slate-800 mt-0.5">1</div>
+              </div>
+              <div class="text-right">
+                <div class="text-slate-400 font-medium">訂票日</div>
+                <div class="font-semibold text-slate-700 mt-0.5">11.15(日)</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PRE-TRIP CHECKLIST ==================== -->
+    <section id="checklist" class="scroll-mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
+            <svg class="w-6 h-6 text-coral" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            行前準備清單
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">勾選進度會自動儲存在您的裝置中</p>
+        </div>
+        <div class="text-sm font-bold text-ocean">
+          已完成 <span id="checklistProgressText" class="text-coral">0/5</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-5">
+        <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-ocean to-naver transition-all duration-300 rounded-full" style="width: 0%;"></div>
+      </div>
+
+      <div id="checklistContainer" class="grid grid-cols-1 gap-3"></div>
+    </section>
+
+    <!-- ==================== 4. DAY-BY-DAY TIMELINE ==================== -->
+    <section id="itinerary" class="scroll-mt-20">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
+            <svg class="w-6 h-6 text-coral" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path>
+              <circle cx="12" cy="9" r="2.5"></circle>
+            </svg>
+            每日詳細行程
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊綠色按鈕可直接開啟 Naver Map 導航，或勾選「已去過」追蹤行程</p>
+        </div>
+      </div>
+
+      <!-- Day Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6" role="tablist">
+        <button type="button" data-day-tab="day1" class="day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-ocean text-white shadow-sm">
+          Day 1 · 12/04 (五)
+        </button>
+        <button type="button" data-day-tab="day2" class="day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-600 border border-slate-200 hover:border-ocean/40">
+          Day 2 · 12/05 (六)
+        </button>
+        <button type="button" data-day-tab="day3" class="day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-600 border border-slate-200 hover:border-ocean/40">
+          Day 3 · 12/06 (日)
+        </button>
+        <button type="button" data-day-tab="all" class="day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-coral border border-coral/40 hover:bg-coral/5">
+          展開全部
+        </button>
+      </div>
+
+      <!-- Rendered Timeline Container -->
+      <div id="timelineContainer" class="space-y-8"></div>
+    </section>
+
+    <!-- ==================== 5. INTERACTIVE BUSAN SUBWAY MAP ==================== -->
+    <section id="subway" class="scroll-mt-20">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
+          <svg class="w-6 h-6 text-coral" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+            <path d="M4 11h16"></path>
+            <path d="M12 3v8"></path>
+            <path d="m8 19-2 3"></path>
+            <path d="m16 19 2 3"></path>
+          </svg>
+          釜山地鐵轉乘速查
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊圖上的行程站點圓圈，即可查看該站對應的行程與轉乘提示</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-600 mb-4">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#E57341"></span>1號線</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#2EB85C"></span>2號線</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#E5B82A"></span>3號線</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#7B4B94"></span>釜山金海輕軌</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full" style="background:#1890FF"></span>東海線</span>
+        </div>
+
+        <!-- Schematic SVG Subway Map -->
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <svg id="subwaySvg" viewBox="0 0 880 340" class="w-full min-w-[680px] h-auto select-none" role="img" aria-label="釜山地鐵行程轉乘示意圖">
+            <rect x="0" y="0" width="880" height="340" rx="14" fill="#F8FAFC" />
+
+            <!-- Purple Line: Gimhae LRT (機場 - 沙上) -->
+            <line x1="60" y1="150" x2="170" y2="150" stroke="#7B4B94" stroke-width="6" stroke-linecap="round" />
+
+            <!-- Green Line 2 (沙上 - 西面 - 金蓮山 - 廣安 - 水營 - Centum City - BEXCO - 冬柏 - 海雲台) -->
+            <line x1="170" y1="150" x2="820" y2="150" stroke="#2EB85C" stroke-width="6" stroke-linecap="round" />
+
+            <!-- Orange Line 1 (札嘎其 - 南浦 - 中央 - 釜山站 - 西面 - 蓮山 - 東萊) -->
+            <polyline points="80,255 310,255 310,150 540,70 620,70" fill="none" stroke="#E57341" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Yellow Line 3 (蓮山 - 盃山 - 望美 - 水營) -->
+            <polyline points="540,70 540,108 585,150" fill="none" stroke="#E5B82A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Sky Blue Donghae Line (BEXCO - 松亭) -->
+            <line x1="710" y1="290" x2="830" y2="290" stroke="#1890FF" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 4" />
+            <line x1="710" y1="150" x2="710" y2="290" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4" />
+
+            <!-- Stations rendered via JS for crisp interactivity -->
+            <g id="subwayStationsLayer"></g>
+
+            <!-- Small Donghae label -->
+            <text x="695" y="295" text-anchor="end" font-size="11" fill="#64748B" font-weight="600">東海線參考：</text>
+          </svg>
+        </div>
+
+        <!-- Station Info Panel -->
+        <div id="stationInfoPanel" class="mt-4 p-4 rounded-xl bg-ocean-light/70 border border-ocean/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-coral uppercase tracking-wider">站點詳情</div>
+            <div id="stationInfoTitle" class="text-base font-extrabold text-ocean mt-0.5">點擊上方任一圓圈站點查看資訊</div>
+            <p id="stationInfoDesc" class="text-xs sm:text-sm text-slate-600 mt-0.5">包含 Day 1–3 所有搭乘、轉乘與美食/景點對應站點。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Concise Route Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-coral/15 text-coral text-xs font-bold mb-2">Day 1 抵達</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">
+            機場站（紫）→ 沙上站（轉 2 號線）→ 海雲台站
+          </p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">Day 2 移動</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">
+            海雲台(203) → 廣安(209) → 金蓮山(210) → Centum City(206) → 水營（轉 3 號線）→ 蓮山(305)
+          </p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">Day 2 移宿</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">
+            蓮山(305 轉 3 號線) → 水營（轉 2 號線）→ 海雲台取行李 → 西面（轉 1 號線）→ 南浦(111)
+          </p>
+          <p class="text-xs text-slate-500 mt-1.5">註：也可從蓮山直接轉 1 號線至西面再轉 2 號線，依當下路線擇快</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-ocean-light text-ocean text-xs font-bold mb-2">Day 3 回程</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">
+            南浦(111，1 號線) → 西面（轉 2 號線）→ 沙上（轉金海輕軌）→ 機場站
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ALL NAVER MAP LINKS DIRECTORY ==================== -->
+    <section id="directory" class="scroll-mt-20">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
+          <svg class="w-6 h-6 text-naver" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/>
+          </svg>
+          全部連結總覽（共 19 筆）
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">可依分類篩選或關鍵字搜尋，快速複製或開啟 Naver Map</p>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-5 space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="dirSearchInput" type="search" placeholder="搜尋地點、餐廳或天數（例如：湯飯、尾浦、Day 2）..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sand border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean/30 focus:border-ocean transition" />
+        </div>
+        <div class="flex flex-wrap gap-2" id="dirCategoryBtns">
+          <button type="button" data-cat="全部" class="dir-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-ocean text-white transition">全部</button>
+          <button type="button" data-cat="美食" class="dir-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">美食</button>
+          <button type="button" data-cat="景點交通" class="dir-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">景點交通</button>
+          <button type="button" data-cat="住宿" class="dir-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">住宿</button>
+          <button type="button" data-cat="購物外送" class="dir-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">購物外送</button>
+        </div>
+      </div>
+
+      <div id="directoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-16 border-t border-slate-200 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-center">
+      <p class="text-sm font-bold text-ocean">釜山三日輕旅行 2026 · 2026.12.04 – 12.06</p>
+      <p class="text-xs text-slate-500 mt-1">祝旅途平安順利，海雲台與南浦玩得開心！所有地圖連結皆導向官方 Naver Map。</p>
+    </div>
+  </footer>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div class="px-4 py-2.5 rounded-full bg-ocean-dark text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2">
+      <svg class="w-4 h-4 text-naver" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span id="toastMsg">已複製到剪貼簿</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- Safe LocalStorage Helpers ---------- */
+      function loadStorage(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage quota or private mode errors
+        }
+      }
+
+      /* ---------- Toast Helper ---------- */
+      var toastTimer = null;
+      function showToast(message) {
+        var toast = document.getElementById('toast');
+        var msg = document.getElementById('toastMsg');
+        msg.textContent = message;
+        toast.classList.remove('hidden');
+        toast.classList.add('toast-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+          toast.classList.remove('toast-show');
+        }, 2200);
+      }
+
+      /* ---------- Clipboard Helper (iFrame-safe) ---------- */
+      function copyText(text, successMsg) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || '已複製到剪貼簿');
+        } catch (err) {
+          showToast('複製失敗，請手動選取複製');
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* ---------- 2. Booking Code Mask Toggle ---------- */
+      var codesHidden = false;
+      var btnToggleCodes = document.getElementById('btnToggleCodes');
+      var toggleCodesText = document.getElementById('toggleCodesText');
+      btnToggleCodes.addEventListener('click', function () {
+        codesHidden = !codesHidden;
+        var nodes = document.querySelectorAll('.booking-code');
+        nodes.forEach(function (el) {
+          el.textContent = codesHidden ? '••••••' : el.getAttribute('data-code');
+        });
+        toggleCodesText.textContent = codesHidden ? '顯示訂票代碼' : '隱藏訂票代碼';
+        showToast(codesHidden ? '已隱藏訂票代碼，可安心截圖分享' : '已顯示訂票代碼');
+      });
+
+      /* ---------- 3. Pre-Trip Checklist Data ---------- */
+      var checklistItems = [
+        {
+          id: 'pre-earrival',
+          title: '填寫韓國電子入境卡（E-Arrival Card）',
+          desc: '原筆記網址末尾為 .go.k，已補上 r 為 .go.kr，出發前請再確認網站正常開啟。',
+          link: { label: '前往填寫 E-Arrival Card ↗', url: 'https://e-arrivalcard.go.kr' },
+        },
+        {
+          id: 'pre-big3',
+          title: '購買 Visit Busan Pass BIG 3',
+          desc: '可用於海岸列車、斜坡滑車、Spa Land / Arte Museum 等搭配規劃。',
+        },
+        {
+          id: 'pre-naver',
+          title: '事先下載 Naver Map App',
+          desc: '並確認本手冊內所有連結皆可正常一鍵開啟導航。',
+        },
+        {
+          id: 'pre-baemin',
+          title: '下載「外送的民族」App',
+          desc: 'Day 2 逛完樂天超市後，宵夜叫獵奇辣炒年糕送到飯店備用。',
+        },
+        {
+          id: 'pre-clothes',
+          title: '準備 Day 2 地鐵一日票預算與 12 月初防風保暖衣物',
+          desc: '釜山海邊風大，海雲台與廣安里建議攜帶圍巾、防風外套與保暖配件。',
+        },
+      ];
+
+      var checklistState = loadStorage('busan2026_checklist', {});
+
+      function renderChecklist() {
+        var container = document.getElementById('checklistContainer');
+        container.innerHTML = '';
+        var doneCount = 0;
+
+        checklistItems.forEach(function (item) {
+          var checked = !!checklistState[item.id];
+          if (checked) doneCount++;
+
+          var card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border p-4 shadow-sm transition flex items-start gap-3.5 ' +
+            (checked ? 'border-naver/40 bg-emerald-50/30' : 'border-slate-200 hover:border-ocean/30');
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', '切換完成狀態');
+          btn.className = 'mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ' +
+            (checked ? 'bg-naver border-naver text-white' : 'border-slate-300 hover:border-ocean bg-white');
+          btn.innerHTML = checked
+            ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+            : '';
+          btn.addEventListener('click', function () {
+            checklistState[item.id] = !checklistState[item.id];
+            saveStorage('busan2026_checklist', checklistState);
+            renderChecklist();
+          });
+
+          var body = document.createElement('div');
+          body.className = 'flex-1 min-w-0';
+          var titleHtml = '<div class="font-bold text-sm sm:text-base ' + (checked ? 'line-through text-slate-400' : 'text-slate-800') + '">' + item.title + '</div>';
+          var descHtml = '<p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">' + item.desc + '</p>';
+          var linkHtml = item.link
+            ? '<a href="' + item.link.url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-2.5 px-3 py-1.5 rounded-lg bg-ocean-light hover:bg-ocean hover:text-white text-ocean text-xs font-bold transition">' + item.link.label + '</a>'
+            : '';
+          body.innerHTML = titleHtml + descHtml + linkHtml;
+
+          card.appendChild(btn);
+          card.appendChild(body);
+          container.appendChild(card);
+        });
+
+        document.getElementById('checklistProgressText').textContent = doneCount + '/' + checklistItems.length;
+        document.getElementById('checklistProgressBar').style.width = ((doneCount / checklistItems.length) * 100) + '%';
+      }
+
+      /* ---------- 4. Badge Colors by Type ---------- */
+      var badgeStyles = {
+        '交通': 'bg-slate-100 text-slate-700',
+        '輕軌': 'bg-purple-100 text-purple-800',
+        '捷運': 'bg-emerald-100 text-emerald-800',
+        '列車': 'bg-sky-100 text-sky-800',
+        '計程車': 'bg-amber-100 text-amber-800',
+        '公車': 'bg-indigo-100 text-indigo-800',
+        '步行': 'bg-teal-100 text-teal-800',
+        '美食': 'bg-orange-100 text-orange-800',
+        '景點': 'bg-rose-100 text-rose-800',
+        '購物': 'bg-pink-100 text-pink-800',
+        '住宿': 'bg-blue-100 text-blue-800',
+        '外送': 'bg-red-100 text-red-800',
+      };
+
+      /* ---------- 4. Exact Itinerary Data ---------- */
+      var itineraryDays = [
+        {
+          id: 'day1',
+          label: 'Day 1',
+          date: '2026.12.04 (週五)',
+          theme: '抵達釜山 · 海雲台海岸線與松亭東線',
+          stops: [
+            {
+              id: 'd1-1',
+              num: 1,
+              title: '抵達釜山 → 搭釜山金海輕軌到「沙上站」步行吃豬肉湯飯',
+              badges: ['輕軌', '步行', '美食'],
+              note: '06:10 抵達釜山國際航廈，出關後搭乘金海輕軌至沙上站。',
+              links: [{ label: '沙上豬肉湯飯', url: 'https://naver.me/GSDAGzz5' }],
+            },
+            {
+              id: 'd1-2',
+              num: 2,
+              title: '回到「沙上站」搭地鐵 2 號線至「海雲台站」放行李：安可飯店',
+              badges: ['捷運', '住宿'],
+              note: '先寄放行李，輕裝出發玩海岸線。',
+              links: [{ label: '安可飯店', url: 'https://naver.me/xoG62wKo' }],
+            },
+            {
+              id: 'd1-3',
+              num: 3,
+              title: '藍線公園「尾浦站」搭海岸列車 → 「松亭站」',
+              badges: ['列車', '景點'],
+              note: '欣賞海雲台至松亭沿線無敵海景。',
+              links: [
+                { label: '尾浦站', url: 'https://naver.me/FafyrnAe' },
+                { label: '松亭站', url: 'https://naver.me/GEXhttm0' },
+              ],
+            },
+            {
+              id: 'd1-4',
+              num: 4,
+              title: '搭計程車吃鮑魚粥',
+              badges: ['計程車', '美食'],
+              note: '',
+              links: [{ label: '鮑魚粥', url: 'https://naver.me/xmxIC4Fn' }],
+            },
+            {
+              id: 'd1-5',
+              num: 5,
+              title: '搭計程車到海東龍宮寺',
+              badges: ['計程車', '景點'],
+              note: '釜山代表性的海邊寺廟。',
+              links: [{ label: '海東龍宮寺', url: 'https://naver.me/58NdWaSm' }],
+            },
+            {
+              id: 'd1-6',
+              num: 6,
+              title: '走路到斜坡滑車',
+              badges: ['步行', '景點'],
+              note: '從海東龍宮寺步行即可抵達 Skyline Luge 釜山。',
+              links: [{ label: '斜坡滑車', url: 'https://naver.me/IDFUcLWo' }],
+            },
+            {
+              id: 'd1-7',
+              num: 7,
+              title: '搭公車到「松亭站」再搭海岸列車 → 「青沙浦站」',
+              badges: ['公車', '列車'],
+              note: '',
+              links: [
+                { label: '松亭站', url: 'https://naver.me/GEXhttm0' },
+                { label: '青沙浦站', url: 'https://naver.me/xq3aEIjM' },
+              ],
+            },
+            {
+              id: 'd1-8',
+              num: 8,
+              title: '從「青沙浦站」搭膠囊列車 → 「尾浦站」',
+              badges: ['列車', '景點'],
+              note: '搭乘 Sky Capsule 空中膠囊列車一路飽覽海岸風光回到尾浦。',
+              links: [
+                { label: '青沙浦站', url: 'https://naver.me/xq3aEIjM' },
+                { label: '尾浦站', url: 'https://naver.me/FafyrnAe' },
+              ],
+            },
+            {
+              id: 'd1-9',
+              num: 9,
+              title: '海雲台海邊散步，回到住宿附近吃「水邊豬肉湯飯」',
+              badges: ['步行', '美食'],
+              note: '',
+              links: [{ label: '水邊豬肉湯飯', url: 'https://naver.me/GeUR5KSp' }],
+            },
+            {
+              id: 'd1-10',
+              num: 10,
+              title: '海雲台糖餅（截圖地標指引）',
+              badges: ['步行', '美食'],
+              note: '糖餅攤位位於以上截圖地標附近，認明每日龐海雲台本店與 31cm 海鮮刀削面路口更好找！',
+              hasHotteokMap: true,
+              links: [],
+            },
+            {
+              id: 'd1-11',
+              num: 11,
+              title: '回到安可飯店休息睡覺',
+              badges: ['住宿'],
+              note: '',
+              links: [{ label: '安可飯店', url: 'https://naver.me/xoG62wKo' }],
+            },
+          ],
+        },
+        {
+          id: 'day2',
+          label: 'Day 2',
+          date: '2026.12.05 (週六)',
+          theme: '廣安海景 · Centum City · 移宿南浦',
+          pills: [
+            { text: '建議購買：地鐵一日票', cls: 'bg-coral text-white' },
+            { text: '週六小提醒：廣安里海邊通常於晚間（19:00 / 21:00）舉辦無人機燈光秀，實際場次請以當日天候與官方公告為準。', cls: 'bg-ocean-light text-ocean border border-ocean/15' },
+          ],
+          stops: [
+            {
+              id: 'd2-1',
+              num: 1,
+              title: '起床後走路去吃河豚湯',
+              badges: ['步行', '美食'],
+              note: '暖胃鮮甜的釜山特色早餐。',
+              links: [{ label: '河豚湯', url: 'https://naver.me/FJbWRcbc' }],
+            },
+            {
+              id: 'd2-2',
+              num: 2,
+              title: '搭捷運從「海雲台站」到「廣安站」，走路到 allsunday 看海吃貝果',
+              badges: ['捷運', '步行', '美食'],
+              note: '',
+              links: [{ label: 'allsunday 貝果', url: 'https://naver.me/5WOQqri9' }],
+            },
+            {
+              id: 'd2-3',
+              num: 3,
+              title: '走到「金蓮山站」搭捷運到「Centum City 站」，逛新世界百貨及汗蒸幕 Spa Land',
+              badges: ['步行', '捷運', '購物', '景點'],
+              note: '在世界最大百貨公司悠閒逛街與享受五星級汗蒸幕。',
+              links: [],
+            },
+            {
+              id: 'd2-4',
+              num: 4,
+              title: '搭捷運到「蓮山站」吃烤肉：Matgo Yeonsan市政府总店',
+              badges: ['捷運', '美食'],
+              note: '',
+              address: '釜山广域市 莲堤区 莲山洞 603-23',
+              links: [{ label: 'Matgo Yeonsan市政府总店', url: 'https://naver.me/5PWXqZRW' }],
+            },
+            {
+              id: 'd2-5',
+              num: 5,
+              title: '從「蓮山站」搭捷運回「海雲台站」拿行李（安可飯店），再搭捷運至「南浦站」住宿放行李',
+              badges: ['捷運', '住宿'],
+              note: '',
+              links: [
+                { label: '回安可飯店拿行李', url: 'https://naver.me/xoG62wKo' },
+                { label: '南浦站住宿', url: 'https://naver.me/GG7ZDJMi' },
+              ],
+            },
+            {
+              id: 'd2-6',
+              num: 6,
+              title: '逛樂天超市後，用「外送的民族」叫「獵奇辣炒年糕」送到飯店',
+              badges: ['購物', '外送', '美食'],
+              note: '宵夜在飯店舒舒服服享用！',
+              links: [{ label: '獵奇辣炒年糕', url: 'https://naver.me/Fjbn7rrA' }],
+            },
+          ],
+        },
+        {
+          id: 'day3',
+          label: 'Day 3',
+          date: '2026.12.06 (週日)',
+          theme: '龍頭山 · Arte Museum · 南浦商圈 · 返程',
+          stops: [
+            {
+              id: 'd3-1',
+              num: 1,
+              title: '早上到龍頭山公園散步',
+              badges: ['步行', '景點'],
+              note: '飯店附近走一下就有手扶梯可搭。',
+              links: [{ label: '龍頭山公園', url: 'https://naver.me/GbDFYSR5' }],
+            },
+            {
+              id: 'd3-2',
+              num: 2,
+              title: '快 11:00 時走路到「明星一隻雞」吃午餐',
+              badges: ['步行', '美食'],
+              note: '',
+              links: [{ label: '明星一隻雞', url: 'https://naver.me/G0DXkbNR' }],
+            },
+            {
+              id: 'd3-3',
+              num: 3,
+              title: '吃完午餐搭公車到 Arte Museum 看展覽',
+              badges: ['公車', '景點'],
+              note: '沉浸式光影藝術展覽。',
+              links: [{ label: 'Arte Museum', url: 'https://naver.me/FIfsvnna' }],
+            },
+            {
+              id: 'd3-4',
+              num: 4,
+              title: '看完搭公車到「札嘎其站」逛街（南浦商圈、國際市場、BIFF 廣場、Olive Young 等）',
+              badges: ['公車', '購物', '美食'],
+              note: '國際市場裡面的甜點好吃！',
+              links: [{ label: '國際市場甜點', url: 'https://naver.me/5Q37Gov0' }],
+            },
+            {
+              id: 'd3-5',
+              num: 5,
+              title: '吃完後到「紅油短」吃炸醬麵',
+              badges: ['步行', '美食'],
+              note: '',
+              links: [{ label: '紅油短 炸醬麵', url: 'https://naver.me/5ssTlOWt' }],
+            },
+            {
+              id: 'd3-6',
+              num: 6,
+              title: '回飯店拿行李，搭捷運從「南浦站」轉乘至「機場站」準備搭 22:00 班機返台',
+              badges: ['住宿', '捷運', '輕軌'],
+              note: '建議提前抵達金海機場辦理退稅與報到。',
+              links: [{ label: '南浦站住宿拿行李', url: 'https://naver.me/GG7ZDJMi' }],
+            },
+          ],
+        },
+      ];
+
+      /* ---------- Hotteok Custom SVG Mini Street Map ---------- */
+      function buildHotteokSvgHtml() {
+        return (
+          '<div class="mt-3 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-inner">' +
+            '<div class="px-3 py-1.5 bg-amber-50 border-b border-amber-200/70 flex items-center justify-between text-[11px] font-bold text-amber-800">' +
+              '<span>📍 糖餅攤位周邊地標示意圖</span>' +
+              '<span>구남로41번길 × 중동1로</span>' +
+            '</div>' +
+            '<svg viewBox="0 0 420 265" class="w-full h-auto block" role="img" aria-label="海雲台糖餅截圖地標示意圖">' +
+              '<!-- Background -->' +
+              '<rect width="420" height="265" fill="#FFFFFF" />' +
+              '<!-- Roads -->' +
+              '<rect x="0" y="102" width="420" height="32" fill="#F1F5F9" />' +
+              '<rect x="135" y="0" width="38" height="265" fill="#F1F5F9" />' +
+              '<rect x="275" y="0" width="34" height="265" fill="#F1F5F9" />' +
+              '<!-- Road Labels -->' +
+              '<text x="154" y="128" text-anchor="middle" font-size="10" fill="#64748B" transform="rotate(-90 154 128)" font-weight="600">구남로41번길</text>' +
+              '<text x="292" y="88" text-anchor="middle" font-size="10" fill="#64748B" transform="rotate(-65 292 88)" font-weight="600">중동1로</text>' +
+              '<text x="385" y="121" text-anchor="middle" font-size="10" fill="#64748B" font-weight="600">중동1로</text>' +
+              '<!-- NW Block -->' +
+              '<path d="M0,0 L126,0 L126,88 L102,96 L0,96 Z" fill="#FDECE1" stroke="#E8C9B5" stroke-width="1" />' +
+              '<!-- SE Main Block -->' +
+              '<path d="M126,178 L215,140 L278,162 L245,265 L105,265 Z" fill="#FDECE1" stroke="#E8C9B5" stroke-width="1" />' +
+              '<!-- SW Corner Triangle Block -->' +
+              '<polygon points="48,265 100,206 140,265" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />' +
+              '<!-- Upper Right Block -->' +
+              '<path d="M320,0 L420,0 L420,58 L352,25 Z" fill="#FDECE1" stroke="#E8C9B5" stroke-width="1" />' +
+              '<text x="405" y="24" text-anchor="end" font-size="10" fill="#9A3412" font-weight="700">메가M...</text>' +
+              '<!-- NW Landmarks -->' +
+              '<text x="64" y="28" text-anchor="middle" font-size="11" fill="#C2410C" font-weight="700">부다면옥</text>' +
+              '<text x="72" y="54" text-anchor="middle" font-size="10" fill="#DC2626" font-weight="700">💊 해운대약국</text>' +
+              '<text x="72" y="67" text-anchor="middle" font-size="9" fill="#64748B">(海雲台藥局)</text>' +
+              '<text x="24" y="74" text-anchor="middle" font-size="10" fill="#475569" font-weight="700">아궁이</text>' +
+              '<!-- Entrance marker -->' +
+              '<circle cx="192" cy="108" r="5" fill="#94A3B8" />' +
+              '<text x="192" y="124" text-anchor="middle" font-size="10" fill="#475569" font-weight="700">입구</text>' +
+              '<!-- Two small bus icons on right of red pin -->' +
+              '<rect x="292" y="164" width="14" height="14" rx="3" fill="#2563EB" />' +
+              '<text x="299" y="175" text-anchor="middle" font-size="9" fill="#FFFFFF">🚌</text>' +
+              '<rect x="310" y="176" width="14" height="14" rx="3" fill="#2563EB" />' +
+              '<text x="317" y="187" text-anchor="middle" font-size="9" fill="#FFFFFF">🚌</text>' +
+              '<!-- Red Main Pin: 데일리팡 해운대본점 -->' +
+              '<g transform="translate(216,158)">' +
+                '<path d="M0,-18 C-10,-18 -16,-11 -16,-2 C-16,10 0,24 0,24 C0,24 16,10 16,-2 C16,-11 10,-18 0,-18 Z" fill="#EF4444" stroke="#FFFFFF" stroke-width="2" />' +
+                '<circle cx="0" cy="-2" r="5" fill="#FFFFFF" />' +
+              '</g>' +
+              '<text x="216" y="196" text-anchor="middle" font-size="11" fill="#0F172A" font-weight="800">데일리팡 해운대본점</text>' +
+              '<text x="216" y="210" text-anchor="middle" font-size="10" fill="#475569" font-weight="600">（每日龐海雲台本店）</text>' +
+              '<!-- Below Red Pin: 1988 홍스비어 -->' +
+              '<text x="195" y="239" text-anchor="middle" font-size="10" fill="#B45309" font-weight="700">1988 홍스비어</text>' +
+              '<!-- SW Green Star Pin: 海云台31cm海鲜刀削面直营店 -->' +
+              '<circle cx="88" cy="212" r="10" fill="#03C75A" stroke="#FFFFFF" stroke-width="2" />' +
+              '<text x="88" y="216" text-anchor="middle" font-size="11" fill="#FFFFFF">★</text>' +
+              '<text x="88" y="235" text-anchor="middle" font-size="9.5" fill="#0F172A" font-weight="700">海云台31cm</text>' +
+              '<text x="88" y="247" text-anchor="middle" font-size="9" fill="#334155" font-weight="600">海鲜刀削面直营店</text>' +
+              '<!-- Dashed path hint -->' +
+              '<line x1="334" y1="184" x2="412" y2="152" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="5 5" />' +
+            '</svg>' +
+          '</div>'
+        );
+      }
+
+      var stopsDoneState = loadStorage('busan2026_stops', {});
+      var currentDayTab = 'day1';
+
+      function renderTimeline() {
+        var container = document.getElementById('timelineContainer');
+        container.innerHTML = '';
+
+        var daysToShow = currentDayTab === 'all'
+          ? itineraryDays
+          : itineraryDays.filter(function (d) { return d.id === currentDayTab; });
+
+        daysToShow.forEach(function (day) {
+          var section = document.createElement('div');
+          section.className = 'space-y-4';
+
+          // Day Header
+          var headerHtml =
+            '<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-ocean/10">' +
+              '<div>' +
+                '<span class="text-xs font-extrabold uppercase tracking-wider text-coral">' + day.label + ' · ' + day.date + '</span>' +
+                '<h3 class="text-lg sm:text-xl font-black text-ocean mt-0.5">' + day.theme + '</h3>' +
+              '</div>' +
+            '</div>';
+          var headerDiv = document.createElement('div');
+          headerDiv.innerHTML = headerHtml;
+          section.appendChild(headerDiv);
+
+          // Optional Day Pills (e.g. Day 2 subway pass + drone show reminder)
+          if (day.pills && day.pills.length) {
+            var pillsWrap = document.createElement('div');
+            pillsWrap.className = 'flex flex-col sm:flex-row flex-wrap gap-2';
+            day.pills.forEach(function (p) {
+              var span = document.createElement('div');
+              span.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold leading-snug ' + p.cls;
+              span.textContent = p.text;
+              pillsWrap.appendChild(span);
+            });
+            section.appendChild(pillsWrap);
+          }
+
+          // Stops list
+          var list = document.createElement('div');
+          list.className = 'space-y-3 relative';
+
+          day.stops.forEach(function (stop) {
+            var done = !!stopsDoneState[stop.id];
+            var card = document.createElement('article');
+            card.className = 'stop-card bg-white rounded-2xl border p-4 sm:p-5 ' +
+              (done ? 'is-done border-naver/40' : 'border-slate-200');
+
+            var badgesHtml = stop.badges.map(function (b) {
+              var cls = badgeStyles[b] || 'bg-slate-100 text-slate-700';
+              return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + cls + '">' + b + '</span>';
+            }).join('');
+
+            var topRow =
+              '<div class="flex items-start justify-between gap-3">' +
+                '<div class="flex items-start gap-3 min-w-0 flex-1">' +
+                  '<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ' +
+                    (done ? 'bg-naver text-white' : 'bg-ocean text-white') + '">' +
+                    (done ? '✓' : stop.num) +
+                  '</span>' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex flex-wrap gap-1.5 mb-1.5">' + badgesHtml + '</div>' +
+                    '<h4 class="font-bold text-sm sm:text-base leading-snug ' + (done ? 'line-through text-slate-500' : 'text-slate-900') + '">' +
+                      stop.title +
+                    '</h4>' +
+                    (stop.note ? '<p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">' + stop.note + '</p>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" data-stop-toggle="' + stop.id + '" class="shrink-0 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ' +
+                  (done ? 'bg-naver/15 border-naver/40 text-naver-dark' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-ocean hover:text-ocean') + '">' +
+                  (done ? '已去過 ✓' : '標記完成') +
+                '</button>' +
+              '</div>';
+
+            var extraHtml = '';
+            if (stop.address) {
+              extraHtml +=
+                '<div class="mt-3 flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-sand border border-slate-200/80">' +
+                  '<span class="text-xs text-slate-600 font-medium flex-1 min-w-[180px]">地址：' + stop.address + '</span>' +
+                  '<button type="button" data-copy-addr="' + stop.address + '" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-ocean text-xs font-bold text-ocean transition">複製地址</button>' +
+                '</div>';
+            }
+
+            if (stop.hasHotteokMap) {
+              extraHtml += buildHotteokSvgHtml();
+            }
+
+            if (stop.links && stop.links.length) {
+              extraHtml += '<div class="mt-3.5 flex flex-wrap gap-2 pl-10">';
+              stop.links.forEach(function (lnk) {
+                extraHtml +=
+                  '<a href="' + lnk.url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-naver hover:bg-naver-dark active:scale-[0.98] text-white text-xs font-bold shadow-sm transition">' +
+                    '<span>' + lnk.label + ' · Naver Map</span>' +
+                    '<span aria-hidden="true">↗</span>' +
+                  '</a>';
+              });
+              extraHtml += '</div>';
+            }
+
+            card.innerHTML = topRow + extraHtml;
+            list.appendChild(card);
+          });
+
+          section.appendChild(list);
+          container.appendChild(section);
+        });
+
+        // Bind stop toggle events
+        container.querySelectorAll('[data-stop-toggle]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-stop-toggle');
+            stopsDoneState[id] = !stopsDoneState[id];
+            saveStorage('busan2026_stops', stopsDoneState);
+            renderTimeline();
+          });
+        });
+
+        // Bind copy address buttons
+        container.querySelectorAll('[data-copy-addr]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            copyText(btn.getAttribute('data-copy-addr'), '已複製地址！');
+          });
+        });
+      }
+
+      // Day Tab Switcher
+      function setDayTab(tab) {
+        currentDayTab = tab;
+        document.querySelectorAll('.day-tab').forEach(function (b) {
+          var isTarget = b.getAttribute('data-day-tab') === tab;
+          if (isTarget) {
+            b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-ocean text-white shadow-sm';
+          } else if (b.getAttribute('data-day-tab') === 'all') {
+            b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-coral border border-coral/40 hover:bg-coral/5';
+          } else {
+            b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-600 border border-slate-200 hover:border-ocean/40';
+          }
+        });
+        renderTimeline();
+      }
+
+      document.querySelectorAll('.day-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setDayTab(btn.getAttribute('data-day-tab'));
+        });
+      });
+
+      // Sticky Nav Day jump shortcuts
+      document.querySelectorAll('[data-jump-day]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          setDayTab(link.getAttribute('data-jump-day'));
+        });
+      });
+
+      /* ---------- 5. Interactive Busan Subway Map ---------- */
+      var subwayStations = [
+        { id: 'airport', name: '機場站', code: '輕軌', x: 60, y: 150, color: '#7B4B94', trip: true, labelY: -18, desc: 'Day 1 抵達釜山後由此搭金海輕軌往沙上；Day 3 由此返程搭 22:00 班機。' },
+        { id: 'sasang', name: '沙上站', code: '227 / 輕軌', x: 170, y: 150, color: '#0F3D5E', trip: true, labelY: -18, desc: '轉乘站（金海輕軌 ↔ 2號線）。Day 1 步行吃沙上豬肉湯飯；Day 3 回程在此轉輕軌往機場。' },
+        { id: 'jagalchi', name: '札嘎其', code: '110', x: 80, y: 255, color: '#E57341', trip: true, labelY: 26, desc: 'Day 3 逛南浦商圈、國際市場、BIFF 廣場、Olive Young 與紅油短炸醬麵。' },
+        { id: 'nampo', name: '南浦站', code: '111', x: 145, y: 255, color: '#E57341', trip: true, labelY: 26, desc: 'Day 2 晚間移宿南浦站住宿、樂天超市；Day 3 龍頭山公園與明星一隻雞。' },
+        { id: 'jungang', name: '中央', code: '112', x: 205, y: 255, color: '#E57341', trip: false, labelY: 26, desc: '1號線一般過站。' },
+        { id: 'busan_stn', name: '釜山站', code: '113', x: 260, y: 255, color: '#E57341', trip: false, labelY: 26, desc: 'KTX 釜山站（1號線）。' },
+        { id: 'seomyeon', name: '西面站', code: '119 / 219', x: 310, y: 150, color: '#0F3D5E', trip: true, labelY: -18, desc: '核心轉乘站（1號線 ↔ 2號線）。Day 2 移宿南浦與 Day 3 回程機場皆可在此轉乘。' },
+        { id: 'yeonsan', name: '蓮山站', code: '123 / 305', x: 540, y: 70, color: '#0F3D5E', trip: true, labelY: -18, desc: 'Day 2 晚餐「Matgo Yeonsan 市政府總店」烤肉，轉乘站（1號線 ↔ 3號線）。' },
+        { id: 'dongnae', name: '東萊', code: '125', x: 620, y: 70, color: '#E57341', trip: false, labelY: -18, desc: '1號線／4號線轉乘站。' },
+        { id: 'baesan', name: '盃山/望美', code: '303/302', x: 540, y: 108, color: '#E5B82A', trip: false, labelY: 0, desc: '3號線經由站（蓮山 ↔ 水營）。', hideLabel: true },
+        { id: 'geumnyeonsan', name: '金蓮山', code: '210', x: 420, y: 150, color: '#2EB85C', trip: true, labelY: 28, desc: 'Day 2 吃完 allsunday 貝果後散步至此站，搭往 Centum City。' },
+        { id: 'gwangan', name: '廣安站', code: '209', x: 500, y: 150, color: '#2EB85C', trip: true, labelY: 28, desc: 'Day 2 步行至廣安里海邊 allsunday 看海吃貝果（週六晚間有無人機秀）。' },
+        { id: 'suyeong', name: '水營站', code: '208 / 301', x: 585, y: 150, color: '#0F3D5E', trip: true, labelY: 28, desc: '轉乘站（2號線 ↔ 3號線）。Day 2 Centum City 往返蓮山站主要轉乘點。' },
+        { id: 'centum', name: 'Centum City', code: '206', x: 650, y: 150, color: '#2EB85C', trip: true, labelY: -18, desc: 'Day 2 逛新世界百貨與汗蒸幕 Spa Land。' },
+        { id: 'bexco', name: 'BEXCO', code: '205', x: 710, y: 150, color: '#2EB85C', trip: false, labelY: 28, desc: '2號線／東海線轉乘參考站。' },
+        { id: 'dongbaek', name: '冬柏', code: '204', x: 765, y: 150, color: '#2EB85C', trip: false, labelY: -18, desc: '2號線經由站，靠近海雲台。' },
+        { id: 'haeundae', name: '海雲台', code: '203', x: 820, y: 150, color: '#2EB85C', trip: true, labelY: 28, desc: 'Day 1–2 住宿安可飯店、尾浦藍線公園海岸列車／膠囊列車、水邊豬肉湯飯、糖餅、河豚湯。' },
+        { id: 'bexco_dh', name: 'BEXCO(東海)', code: '東海線', x: 710, y: 290, color: '#1890FF', trip: false, labelY: 24, desc: '東海線參考起點。' },
+        { id: 'songjeong', name: '松亭', code: '東海線/海岸', x: 830, y: 290, color: '#1890FF', trip: true, labelY: 24, desc: 'Day 1 藍線公園海岸列車松亭站，鄰近鮑魚粥、海東龍宮寺與斜坡滑車。' },
+      ];
+
+      function renderSubwayStations() {
+        var layer = document.getElementById('subwayStationsLayer');
+        layer.innerHTML = '';
+
+        subwayStations.forEach(function (st) {
+          var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'station-node');
+
+          var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', st.x);
+          circle.setAttribute('cy', st.y);
+          circle.setAttribute('r', st.trip ? '10' : '6');
+          circle.setAttribute('fill', '#FFFFFF');
+          circle.setAttribute('stroke', st.color);
+          circle.setAttribute('stroke-width', st.trip ? '4' : '2.5');
+          g.appendChild(circle);
+
+          if (!st.hideLabel) {
+            var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', st.x);
+            text.setAttribute('y', st.y + st.labelY);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('font-size', st.trip ? '12' : '10.5');
+            text.setAttribute('font-weight', st.trip ? '800' : '600');
+            text.setAttribute('fill', st.trip ? '#0F3D5E' : '#64748B');
+            text.textContent = st.name;
+            g.appendChild(text);
+          }
+
+          g.addEventListener('click', function () {
+            document.getElementById('stationInfoTitle').textContent = st.name + '（' + st.code + '）';
+            document.getElementById('stationInfoDesc').textContent = st.desc;
+          });
+
+          layer.appendChild(g);
+        });
+      }
+
+      /* ---------- 6. All 19 Unique Naver Map Links Directory ---------- */
+      var allLinks = [
+        { name: '沙上豬肉湯飯', cat: '美食', day: 'Day 1', url: 'https://naver.me/GSDAGzz5' },
+        { name: '安可飯店（海雲台）', cat: '住宿', day: 'Day 1 & 2', url: 'https://naver.me/xoG62wKo' },
+        { name: '藍線公園 尾浦站', cat: '景點交通', day: 'Day 1', url: 'https://naver.me/FafyrnAe' },
+        { name: '藍線公園 松亭站', cat: '景點交通', day: 'Day 1', url: 'https://naver.me/GEXhttm0' },
+        { name: '鮑魚粥', cat: '美食', day: 'Day 1', url: 'https://naver.me/xmxIC4Fn' },
+        { name: '海東龍宮寺', cat: '景點交通', day: 'Day 1', url: 'https://naver.me/58NdWaSm' },
+        { name: '斜坡滑車 (Skyline Luge)', cat: '景點交通', day: 'Day 1', url: 'https://naver.me/IDFUcLWo' },
+        { name: '藍線公園 青沙浦站', cat: '景點交通', day: 'Day 1', url: 'https://naver.me/xq3aEIjM' },
+        { name: '水邊豬肉湯飯', cat: '美食', day: 'Day 1', url: 'https://naver.me/GeUR5KSp' },
+        { name: '河豚湯', cat: '美食', day: 'Day 2', url: 'https://naver.me/FJbWRcbc' },
+        { name: 'allsunday 貝果（廣安里）', cat: '美食', day: 'Day 2', url: 'https://naver.me/5WOQqri9' },
+        { name: 'Matgo Yeonsan 市政府總店', cat: '美食', day: 'Day 2', url: 'https://naver.me/5PWXqZRW' },
+        { name: '南浦站住宿', cat: '住宿', day: 'Day 2 & 3', url: 'https://naver.me/GG7ZDJMi' },
+        { name: '獵奇辣炒年糕（外送備用）', cat: '購物外送', day: 'Day 2', url: 'https://naver.me/Fjbn7rrA' },
+        { name: '龍頭山公園', cat: '景點交通', day: 'Day 3', url: 'https://naver.me/GbDFYSR5' },
+        { name: '明星一隻雞', cat: '美食', day: 'Day 3', url: 'https://naver.me/G0DXkbNR' },
+        { name: 'Arte Museum 釜山', cat: '景點交通', day: 'Day 3', url: 'https://naver.me/FIfsvnna' },
+        { name: '國際市場甜點', cat: '美食', day: 'Day 3', url: 'https://naver.me/5Q37Gov0' },
+        { name: '紅油短 炸醬麵', cat: '美食', day: 'Day 3', url: 'https://naver.me/5ssTlOWt' },
+      ];
+
+      var activeCat = '全部';
+      var searchQuery = '';
+
+      function renderDirectory() {
+        var grid = document.getElementById('directoryGrid');
+        grid.innerHTML = '';
+
+        var filtered = allLinks.filter(function (item) {
+          var matchCat = activeCat === '全部' || item.cat === activeCat;
+          var q = searchQuery.trim().toLowerCase();
+          var matchSearch = !q ||
+            item.name.toLowerCase().indexOf(q) !== -1 ||
+            item.cat.toLowerCase().indexOf(q) !== -1 ||
+            item.day.toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchSearch;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400">找不到符合條件的連結</div>';
+          return;
+        }
+
+        filtered.forEach(function (item) {
+          var card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3 hover:border-ocean/30 transition';
+          card.innerHTML =
+            '<div>' +
+              '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+                '<span class="px-2 py-0.5 rounded-md bg-ocean-light text-ocean text-[11px] font-bold">' + item.cat + '</span>' +
+                '<span class="text-[11px] font-semibold text-slate-400">' + item.day + '</span>' +
+              '</div>' +
+              '<h4 class="font-bold text-sm text-slate-800">' + item.name + '</h4>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<a href="' + item.url + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-naver hover:bg-naver-dark text-white text-xs font-bold transition">' +
+                '開啟地圖 ↗' +
+              '</a>' +
+              '<button type="button" data-copy-url="' + item.url + '" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">' +
+                '複製' +
+              '</button>' +
+            '</div>';
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            copyText(btn.getAttribute('data-copy-url'), '已複製 Naver Map 連結');
+          });
+        });
+      }
+
+      document.querySelectorAll('.dir-cat-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('.dir-cat-btn').forEach(function (b) {
+            if (b.getAttribute('data-cat') === activeCat) {
+              b.className = 'dir-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-ocean text-white transition';
+            } else {
+              b.className = 'dir-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            }
+          });
+          renderDirectory();
+        });
+      });
+
+      document.getElementById('dirSearchInput').addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        renderDirectory();
+      });
+
+      /* ---------- 1. Hero Buttons: Copy Summary & Share ---------- */
+      document.getElementById('btnCopySummary').addEventListener('click', function () {
+        var lines = [
+          '【釜山三日輕旅行 2026】2026.12.04 (週五) – 2026.12.06 (週日)',
+          '',
+          '✈ 去程：7C6164 | 12/04 02:50 台北(桃園T1) → 06:10 釜山',
+          '✈ 回程：7C6163 | 12/06 22:00 釜山 → 23:50 台北(桃園T1)',
+          '',
+          '📋 行前：填電子入境卡 https://e-arrivalcard.go.kr ｜ 買 Visit Busan Pass BIG 3',
+          '',
+        ];
+        itineraryDays.forEach(function (day) {
+          lines.push('=== ' + day.label + ' ' + day.date + ' | ' + day.theme + ' ===');
+          day.stops.forEach(function (s) {
+            lines.push(s.num + '. ' + s.title);
+            if (s.address) lines.push('   地址：' + s.address);
+            if (s.links && s.links.length) {
+              s.links.forEach(function (l) {
+                lines.push('   - ' + l.label + ': ' + l.url);
+              });
+            }
+          });
+          lines.push('');
+        });
+        copyText(lines.join('\n'), '已複製完整行程文字（含所有 Naver Map 連結）！');
+      });
+
+      document.getElementById('btnShare').addEventListener('click', function () {
+        if (navigator.share) {
+          navigator.share({
+            title: '釜山三日輕旅行 2026',
+            text: '2026.12.04 - 12.06 釜山三日輕旅行完整手冊（含所有 Naver Map 一鍵連結）',
+            url: window.location.href,
+          }).catch(function () {});
+        } else {
+          copyText(window.location.href, '已複製網站連結，可貼到 LINE 分享！');
+        }
+      });
+
+      /* ---------- Init ---------- */
+      renderChecklist();
+      renderTimeline();
+      renderSubwayStations();
+      renderDirectory();
+    })();
+  </script>
+</body>
+</html>
