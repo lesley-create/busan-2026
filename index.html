@@ -123,8 +123,8 @@
     }
     @keyframes targetBeacon {
       0% { transform: scale(0.8); opacity: 1; }
-      60% { transform: scale(2.2); opacity: 0.35; }
-      100% { transform: scale(2.6); opacity: 0; }
+      60% { transform: scale(1.65); opacity: 0.35; }
+      100% { transform: scale(1.85); opacity: 0; }
     }
     .target-beacon {
       transform-box: fill-box;
@@ -157,6 +157,10 @@
       max-height: 130px;
       overflow-y: auto;
     }
+    .map-fullscreen #routeResultPanel {
+      max-height: 24vh;
+      overflow-y: auto;
+    }
     .zoom-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -184,6 +188,9 @@
       border: 2px solid #FFFFFF;
       box-shadow: 0 2px 6px rgba(15, 61, 94, 0.35);
       cursor: pointer;
+    }
+    .route-glow {
+      filter: drop-shadow(0 0 6px rgba(15, 61, 94, 0.45));
     }
   </style>
 </head>
@@ -242,12 +249,12 @@
   <!-- ==================== STICKY SECTION NAV ==================== -->
   <nav aria-label="頁面導覽" class="sticky top-0 z-40 bg-sand/92 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-5xl mx-auto px-3 sm:px-6">
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5">
-        <a href="#flights" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-ocean text-white transition">航班・行前</a>
-        <a href="#itinerary" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-white hover:text-ocean transition">每日行程</a>
-        <a href="#vbp-calc" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-vbpA bg-purple-50 hover:bg-purple-100 border border-purple-200 transition">Pass 試算</a>
-        <a href="#subway" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-white hover:text-ocean transition">全區地鐵圖</a>
-        <a href="#directory" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-white hover:text-ocean transition">地圖總覽</a>
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5" id="sectionNavList">
+        <a href="#flights" data-nav-target="flights" class="section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-ocean text-white shadow-sm border border-ocean transition">航班・行前</a>
+        <a href="#itinerary" data-nav-target="itinerary" class="section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-white hover:text-ocean border border-transparent transition">每日行程</a>
+        <a href="#directory" data-nav-target="directory" class="section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-white hover:text-ocean border border-transparent transition">地圖總覽</a>
+        <a href="#subway" data-nav-target="subway" class="section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-white hover:text-ocean border border-transparent transition">全區地鐵圖</a>
+        <a href="#vbp-calc" data-nav-target="vbp-calc" class="section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-vbpA bg-purple-50 hover:bg-purple-100 border border-purple-200 transition">Pass 試算</a>
       </div>
     </div>
   </nav>
@@ -435,7 +442,253 @@
       <div id="timelineContainer" class="space-y-8"></div>
     </section>
 
-    <!-- ==================== 5. VISIT BUSAN PASS CALCULATOR ==================== -->
+    <!-- ==================== 5. SEARCHABLE NAVER MAP DIRECTORY ==================== -->
+    <section id="directory" class="scroll-mt-20">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
+          <svg class="w-6 h-6 text-naver" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/>
+          </svg>
+          地圖總覽（全部 19 筆 Naver Map 連結）
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">可依天數或分類篩選搜尋，一鍵開啟 Naver Map 或複製連結</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-5 space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="dirSearchInput" type="search" placeholder="搜尋地點、餐廳或天數（例如：湯飯、尾浦、Day 2）..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sand border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean/30" />
+        </div>
+        <div class="flex flex-wrap gap-2" id="dirCategoryBtns">
+          <button type="button" data-cat="全部" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-ocean text-white transition">全部</button>
+          <button type="button" data-cat="Day 1" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Day 1</button>
+          <button type="button" data-cat="Day 2" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Day 2</button>
+          <button type="button" data-cat="Day 3" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Day 3</button>
+          <button type="button" data-cat="美食" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">美食</button>
+          <button type="button" data-cat="景點" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">景點</button>
+          <button type="button" data-cat="交通站點" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">交通站點</button>
+          <button type="button" data-cat="住宿" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">住宿</button>
+        </div>
+      </div>
+
+      <div id="directoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== 6. UPGRADED FULL BUSAN SUBWAY MAP + ROUTE PLANNER ==================== -->
+    <section id="subway" class="scroll-mt-20">
+      <div class="mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
+          <svg class="w-6 h-6 text-coral" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+            <path d="M4 11h16"></path>
+            <path d="M12 3v8"></path>
+            <path d="m8 19-2 3"></path>
+            <path d="m16 19 2 3"></path>
+          </svg>
+          釜山全區地鐵圖（完整 6 條路線・起訖站查詢）
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">整合 1～4 號線、東海線（實接巨堤・教育大學・BEXCO）與金海輕軌；點選或輸入起訖站即可查詢預估時間、票價與轉乘</p>
+      </div>
+
+      <!-- 2-Tab Switcher -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button type="button" data-map-mode="full" class="map-mode-tab px-4 py-2 rounded-xl text-sm font-bold bg-ocean text-white shadow-sm transition">完整全路網圖（1～4號線・東海線・金海輕軌）</button>
+        <button type="button" data-map-mode="compact" class="map-mode-tab px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:border-ocean/40 transition">本行程精簡路線圖</button>
+      </div>
+
+      <!-- FULL NETWORK MAP CONTAINER -->
+      <div id="fullMapCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5">
+        <!-- Route Planner Bar (Hanchao Style) -->
+        <div class="mb-3 p-3 rounded-xl bg-ocean-light/60 border border-ocean/15 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Origin -->
+            <div class="relative flex-1 min-w-[140px]">
+              <span class="absolute left-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-purple-600 text-white text-[11px] font-black flex items-center justify-center z-10">起</span>
+              <input id="routeFromInput" type="search" autocomplete="off" placeholder="輸入或點選出發站..." class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <div id="routeFromDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-slate-200 shadow-xl max-h-48 overflow-y-auto z-50"></div>
+            </div>
+            <!-- Swap -->
+            <button id="btnRouteSwap" type="button" title="起訖站互換" class="shrink-0 w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-ocean hover:bg-ocean hover:text-white text-ocean font-black text-sm flex items-center justify-center shadow-sm transition">⇄</button>
+            <!-- Destination -->
+            <div class="relative flex-1 min-w-[140px]">
+              <span class="absolute left-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-indigo-700 text-white text-[11px] font-black flex items-center justify-center z-10">終</span>
+              <input id="routeToInput" type="search" autocomplete="off" placeholder="輸入或點選抵達站..." class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+              <div id="routeToDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-slate-200 shadow-xl max-h-48 overflow-y-auto z-50"></div>
+            </div>
+            <!-- Actions -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnRouteSearch" type="button" class="px-4 py-2 rounded-xl bg-ocean hover:bg-ocean-dark text-white text-xs sm:text-sm font-extrabold shadow-sm transition whitespace-nowrap">搜尋路線</button>
+              <button id="btnRouteClear" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-coral hover:text-coral text-slate-600 text-xs font-bold transition whitespace-nowrap">清除</button>
+            </div>
+          </div>
+          <!-- 1-Tap Trip Quick Routes -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span class="shrink-0 text-[11px] font-bold text-slate-500">本行程快查：</span>
+            <button type="button" data-quick-from="airport" data-quick-to="sasang" class="quick-route-btn shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-ocean hover:text-white border border-slate-200 text-[11px] font-bold text-ocean transition">機場→沙上</button>
+            <button type="button" data-quick-from="sasang" data-quick-to="haeundae" class="quick-route-btn shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-ocean hover:text-white border border-slate-200 text-[11px] font-bold text-ocean transition">沙上→海雲臺</button>
+            <button type="button" data-quick-from="haeundae" data-quick-to="gwangan" class="quick-route-btn shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-ocean hover:text-white border border-slate-200 text-[11px] font-bold text-ocean transition">海雲臺→廣安</button>
+            <button type="button" data-quick-from="geumnyeonsan" data-quick-to="centumcity" class="quick-route-btn shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-ocean hover:text-white border border-slate-200 text-[11px] font-bold text-ocean transition">金蓮山→Centum</button>
+            <button type="button" data-quick-from="centumcity" data-quick-to="yeonsan" class="quick-route-btn shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-ocean hover:text-white border border-slate-200 text-[11px] font-bold text-ocean transition">Centum→蓮山</button>
+            <button type="button" data-quick-from="haeundae" data-quick-to="nampo" class="quick-route-btn shrink-0 px-2.5 py-1 rounded-full bg-coral/10 hover:bg-coral hover:text-white border border-coral/30 text-[11px] font-bold text-coral transition">海雲臺→南浦</button>
+            <button type="button" data-quick-from="nampo" data-quick-to="airport" class="quick-route-btn shrink-0 px-2.5 py-1 rounded-full bg-white hover:bg-ocean hover:text-white border border-slate-200 text-[11px] font-bold text-ocean transition">南浦→機場</button>
+          </div>
+          <!-- Active Map-Pick Mode Hint -->
+          <div id="routePickHint" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border">
+            <span id="routePickHintText"></span>
+            <button id="btnRoutePickCancel" type="button" class="shrink-0 px-2 py-0.5 rounded bg-white/80 hover:bg-white border border-slate-300 text-[11px] font-extrabold text-slate-700 transition">取消</button>
+          </div>
+        </div>
+
+        <!-- Route Result Card (Shown after querying Origin & Destination) -->
+        <div id="routeResultPanel" class="hidden mb-3 rounded-xl border-2 border-ocean/25 bg-white shadow-md overflow-hidden"></div>
+
+        <!-- Top Toolbar: Search + Font Boost + Fullscreen -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
+          <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
+            <input id="stationSearchInput" type="search" placeholder="定位站名或站號（如 海雲臺、松亭、203）..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-sand border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ocean/30" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <div id="stationSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-slate-200 shadow-xl max-h-60 overflow-y-auto z-40"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- Font Size Boost Toggle -->
+            <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5 gap-0.5" role="group" aria-label="站名字級調整">
+              <span class="px-1.5 text-[10px] font-bold text-slate-500 hidden sm:inline">字級</span>
+              <button type="button" data-font-scale="1" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-ocean text-white transition">A</button>
+              <button type="button" data-font-scale="1.28" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A+</button>
+              <button type="button" data-font-scale="1.58" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A++</button>
+              <button type="button" data-font-scale="1.95" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A+++</button>
+            </div>
+            <button id="btnFullscreen" type="button" class="px-3.5 py-2 rounded-xl bg-ocean text-white hover:bg-ocean-dark text-xs sm:text-sm font-extrabold shadow-sm transition whitespace-nowrap">⛶ 全螢幕放大瀏覽</button>
+          </div>
+        </div>
+
+        <!-- Line Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 mb-1.5">
+          <button type="button" data-line-filter="all" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-ocean text-white transition">全部路線</button>
+          <button type="button" data-line-filter="1" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#ea6336"></span>1號線</button>
+          <button type="button" data-line-filter="2" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#39b54a"></span>2號線</button>
+          <button type="button" data-line-filter="3" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#d9a416"></span>3號線</button>
+          <button type="button" data-line-filter="4" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#3b69b8"></span>4號線</button>
+          <button type="button" data-line-filter="D" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#009fe3"></span>東海線</button>
+          <button type="button" data-line-filter="G" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#7d3f98"></span>金海輕軌</button>
+          <button type="button" data-line-filter="trip" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-coral/15 text-coral hover:bg-coral/25 transition">★ 本行程站點</button>
+        </div>
+
+        <!-- District Quick-Jump Zoom Buttons -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+          <span class="shrink-0 text-[11px] font-bold text-slate-400 mr-0.5">分區快跳：</span>
+          <button type="button" data-zone="all" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-ocean-light text-ocean hover:bg-ocean hover:text-white text-xs font-bold transition">全覽 (100%)</button>
+          <button type="button" data-zone="airport" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 hover:bg-purple-200 text-xs font-bold transition">機場·沙上</button>
+          <button type="button" data-zone="seomyeon" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 hover:bg-orange-200 text-xs font-bold transition">西面·蓮山·巨堤</button>
+          <button type="button" data-zone="nampo" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 hover:bg-rose-200 text-xs font-bold transition">南浦·扎嘎其</button>
+          <button type="button" data-zone="haeundae" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-200 text-xs font-bold transition">廣安·Centum·海雲台</button>
+          <button type="button" data-zone="songjeong" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 hover:bg-sky-200 text-xs font-bold transition">東海線·松亭·機張</button>
+          <button type="button" data-zone="north" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-200 text-xs font-bold transition">德川·東萊·北部</button>
+        </div>
+
+        <!-- TRUE VECTOR VIEWBOX SVG VIEWPORT -->
+        <div id="subwayViewport" class="subway-viewport w-full rounded-xl border-2 border-slate-200 bg-[#F8FAFC] overflow-hidden relative">
+          <svg id="fullSubwaySvg" viewBox="0 0 2400 1680" preserveAspectRatio="xMidYMid meet" class="w-full h-full block" role="img" aria-label="釜山全區地鐵圖">
+            <rect x="0" y="0" width="2400" height="1680" fill="#F8FAFC" />
+            <g id="fullLinesLayer"></g>
+            <g id="fullRouteHighlightLayer"></g>
+            <g id="fullBeaconLayer"></g>
+            <g id="fullStationsLayer"></g>
+            <g id="fullLabelsLayer"></g>
+            <g id="fullPinsLayer"></g>
+          </svg>
+          <div class="absolute top-2.5 right-2.5 pointer-events-none px-2.5 py-1 rounded-full bg-ocean-dark/85 text-white text-xs font-black shadow-md">
+            <span id="zoomBadgeText">100%</span>
+          </div>
+          <!-- Floating Station Quick-Action Bar (Visible Immediately on Station Click) -->
+          <div id="mapStationFloat" class="hidden absolute top-2.5 left-2.5 z-30 max-w-[calc(100%-90px)] bg-white/95 backdrop-blur-sm rounded-xl border border-slate-200 shadow-lg px-2.5 py-2 flex flex-wrap items-center gap-1.5">
+            <span id="floatStationBadges" class="flex items-center gap-1"></span>
+            <span id="floatStationName" class="text-xs sm:text-sm font-black text-ocean mr-0.5"></span>
+            <button id="floatSetOrigin" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-extrabold transition whitespace-nowrap">設起點</button>
+            <button id="floatSetDest" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-extrabold transition whitespace-nowrap">設終點</button>
+            <button id="floatClose" type="button" aria-label="關閉浮動站點卡" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-black flex items-center justify-center transition">✕</button>
+          </div>
+          <div class="absolute bottom-2.5 left-3 pointer-events-none px-2.5 py-1 rounded-full bg-white/92 border border-slate-200 text-[11px] font-semibold text-slate-600 shadow-sm">
+            單指拖曳・雙指縮放（電腦：Ctrl＋滾輪／全螢幕／＋－）・點擊站點設為「起」或「終」
+          </div>
+        </div>
+
+        <!-- Thumb-Friendly Bottom Zoom Dock -->
+        <div class="mt-2.5 flex flex-wrap items-center gap-2 bg-sand rounded-xl border border-slate-200/80 px-3 py-2">
+          <button id="btnZoomOut" type="button" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-ocean text-base font-black leading-none shadow-sm transition" aria-label="縮小">－</button>
+          <input id="zoomSlider" type="range" min="100" max="1000" step="10" value="100" class="zoom-slider flex-1 min-w-[120px]" aria-label="縮放比例滑桿" />
+          <button id="btnZoomIn" type="button" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-ocean text-base font-black leading-none shadow-sm transition" aria-label="放大">＋</button>
+          <button id="btnZoomReset" type="button" class="px-3 py-2 rounded-lg bg-ocean text-white hover:bg-ocean-dark text-xs font-extrabold transition whitespace-nowrap">↺ 重置全圖</button>
+        </div>
+
+        <!-- Station Detail Card -->
+        <div id="fullStationDetail" class="mt-3.5 p-4 rounded-xl bg-ocean-light/75 border border-ocean/15">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-coral uppercase">站點詳情</span>
+                <span id="detailBadges" class="flex flex-wrap gap-1"></span>
+              </div>
+              <div id="detailTitle" class="text-base sm:text-lg font-black text-ocean mt-0.5">點擊地圖上任一站點查看資訊</div>
+              <p id="detailDesc" class="text-xs sm:text-sm text-slate-600 mt-1">有脈動紅圈標記者為「本行程重點站點」（機場、沙上、海雲臺、松亭、廣安、金蓮山、Centum City、蓮山、南浦、札嘎其）。點選站點後可直接設為起點或終點！</p>
+              <div id="detailLinks" class="flex flex-wrap gap-2 mt-2.5"></div>
+            </div>
+            <div id="detailRouteActions" class="hidden shrink-0 flex flex-wrap gap-2">
+              <button id="btnSetAsOrigin" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shadow-sm transition">起 · 設為出發站</button>
+              <button id="btnSetAsDest" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold shadow-sm transition">終 · 設為抵達站</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPACT TRIP MAP CONTAINER (hidden by default) -->
+      <div id="compactMapCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <svg viewBox="0 0 880 330" class="w-full min-w-[680px] h-auto select-none" role="img" aria-label="本行程精簡路線圖">
+            <rect x="0" y="0" width="880" height="330" rx="14" fill="#F8FAFC" />
+            <line x1="60" y1="145" x2="170" y2="145" stroke="#7D3F98" stroke-width="6" stroke-linecap="round" />
+            <line x1="170" y1="145" x2="820" y2="145" stroke="#2EB04A" stroke-width="6" stroke-linecap="round" />
+            <polyline points="80,250 310,250 310,145 540,68 620,68" fill="none" stroke="#EA5A3A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            <polyline points="540,68 540,106 585,145" fill="none" stroke="#E2A918" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            <polyline points="540,68 585,54 645,54 710,145 770,96 835,96" fill="none" stroke="#009FE3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <g id="compactStationsLayer"></g>
+          </svg>
+        </div>
+        <div id="compactStationDetail" class="mt-3.5 p-4 rounded-xl bg-ocean-light/75 border border-ocean/15">
+          <div class="text-xs font-extrabold text-coral uppercase">精簡路線站點詳情</div>
+          <div id="compactDetailTitle" class="text-base font-black text-ocean mt-0.5">點擊上方任一站點查看對應行程</div>
+          <p id="compactDetailDesc" class="text-xs sm:text-sm text-slate-600 mt-1">橘圈標記者為本次旅程重點停靠站。</p>
+          <div id="compactDetailLinks" class="flex flex-wrap gap-2 mt-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 4 Concise Route Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-coral/15 text-coral text-xs font-bold mb-2">Day 1 抵達</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">機場站（金海輕軌）→ 沙上站（轉 2 號線）→ 海雲臺站</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">Day 2 移動</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">海雲臺(203) → 廣安(209) → 金蓮山(210) → Centum City(206) → 水營（轉 3 號線）→ 蓮山(305)</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">Day 2 移宿</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">蓮山(305) → 水營（轉 2 號線）→ 海雲臺取行李 → 西面（轉 1 號線）→ 南浦(111)</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-ocean-light text-ocean text-xs font-bold mb-2">Day 3 回程</span>
+          <p class="text-sm font-bold text-slate-800 leading-relaxed">南浦(111，1 號線) → 西面（轉 2 號線）→ 沙上（轉金海輕軌）→ 機場站</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. VISIT BUSAN PASS CALCULATOR ==================== -->
     <section id="vbp-calc" class="scroll-mt-20">
       <div class="mb-5">
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-vbpA text-xs font-extrabold mb-2">
@@ -538,195 +791,6 @@
       </div>
     </section>
 
-    <!-- ==================== 6. UPGRADED FULL BUSAN SUBWAY MAP ==================== -->
-    <section id="subway" class="scroll-mt-20">
-      <div class="mb-5">
-        <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
-          <svg class="w-6 h-6 text-coral" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="4" y="3" width="16" height="15" rx="3"></rect>
-            <path d="M4 11h16"></path>
-            <path d="M12 3v8"></path>
-            <path d="m8 19-2 3"></path>
-            <path d="m16 19 2 3"></path>
-          </svg>
-          釜山全區地鐵圖（完整 6 條路線）
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">涵蓋 1～4 號線、東海線與釜山金海輕軌全數站點；支援縮放拖曳、站名搜尋與路線篩選</p>
-      </div>
-
-      <!-- 2-Tab Switcher -->
-      <div class="flex flex-wrap gap-2 mb-4">
-        <button type="button" data-map-mode="full" class="map-mode-tab px-4 py-2 rounded-xl text-sm font-bold bg-ocean text-white shadow-sm transition">完整全路網圖（1～4號線・東海線・金海輕軌）</button>
-        <button type="button" data-map-mode="compact" class="map-mode-tab px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:border-ocean/40 transition">本行程精簡路線圖</button>
-      </div>
-
-      <!-- FULL NETWORK MAP CONTAINER -->
-      <div id="fullMapCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5">
-        <!-- Top Toolbar: Search + Font Boost + Fullscreen -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
-          <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
-            <input id="stationSearchInput" type="search" placeholder="搜尋站名或站號（如 海雲臺、203、111）..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-sand border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ocean/30" />
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <div id="stationSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-slate-200 shadow-xl max-h-60 overflow-y-auto z-40"></div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <!-- Font Size Boost Toggle -->
-            <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5 gap-0.5" role="group" aria-label="站名字級調整">
-              <span class="px-1.5 text-[10px] font-bold text-slate-500 hidden sm:inline">字級</span>
-              <button type="button" data-font-scale="1" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-ocean text-white transition">A</button>
-              <button type="button" data-font-scale="1.28" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A+</button>
-              <button type="button" data-font-scale="1.58" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A++</button>
-              <button type="button" data-font-scale="1.95" class="font-boost-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-white transition">A+++</button>
-            </div>
-            <button id="btnFullscreen" type="button" class="px-3.5 py-2 rounded-xl bg-ocean text-white hover:bg-ocean-dark text-xs sm:text-sm font-extrabold shadow-sm transition whitespace-nowrap">⛶ 全螢幕放大瀏覽</button>
-          </div>
-        </div>
-
-        <!-- Line Filter Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 mb-1.5">
-          <button type="button" data-line-filter="all" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-ocean text-white transition">全部路線</button>
-          <button type="button" data-line-filter="1" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#ea6336"></span>1號線</button>
-          <button type="button" data-line-filter="2" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#39b54a"></span>2號線</button>
-          <button type="button" data-line-filter="3" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#d9a416"></span>3號線</button>
-          <button type="button" data-line-filter="4" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#3b69b8"></span>4號線</button>
-          <button type="button" data-line-filter="D" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#009fe3"></span>東海線</button>
-          <button type="button" data-line-filter="G" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background:#7d3f98"></span>金海輕軌</button>
-          <button type="button" data-line-filter="trip" class="line-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-coral/15 text-coral hover:bg-coral/25 transition">★ 本行程站點</button>
-        </div>
-
-        <!-- District Quick-Jump Zoom Buttons -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
-          <span class="shrink-0 text-[11px] font-bold text-slate-400 mr-0.5">分區快跳：</span>
-          <button type="button" data-zone="all" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-ocean-light text-ocean hover:bg-ocean hover:text-white text-xs font-bold transition">全覽 (100%)</button>
-          <button type="button" data-zone="airport" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 hover:bg-purple-200 text-xs font-bold transition">機場·沙上</button>
-          <button type="button" data-zone="seomyeon" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 hover:bg-orange-200 text-xs font-bold transition">西面·蓮山</button>
-          <button type="button" data-zone="nampo" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 hover:bg-rose-200 text-xs font-bold transition">南浦·扎嘎其</button>
-          <button type="button" data-zone="haeundae" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-200 text-xs font-bold transition">廣安·Centum·海雲台</button>
-          <button type="button" data-zone="songjeong" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 hover:bg-sky-200 text-xs font-bold transition">東海線·松亭</button>
-          <button type="button" data-zone="north" class="zone-btn shrink-0 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-200 text-xs font-bold transition">德川·東萊·北部</button>
-        </div>
-
-        <!-- TRUE VECTOR VIEWBOX SVG VIEWPORT -->
-        <div id="subwayViewport" class="subway-viewport w-full rounded-xl border-2 border-slate-200 bg-[#F8FAFC] overflow-hidden relative">
-          <svg id="fullSubwaySvg" viewBox="0 0 2400 1650" preserveAspectRatio="xMidYMid meet" class="w-full h-full block" role="img" aria-label="釜山全區地鐵圖">
-            <rect x="0" y="0" width="2400" height="1650" fill="#F8FAFC" />
-            <g id="fullLinesLayer"></g>
-            <g id="fullBeaconLayer"></g>
-            <g id="fullStationsLayer"></g>
-            <g id="fullLabelsLayer"></g>
-          </svg>
-          <div class="absolute top-2.5 right-2.5 pointer-events-none px-2.5 py-1 rounded-full bg-ocean-dark/85 text-white text-xs font-black shadow-md">
-            <span id="zoomBadgeText">100%</span>
-          </div>
-          <div class="absolute bottom-2.5 left-3 pointer-events-none px-2.5 py-1 rounded-full bg-white/92 border border-slate-200 text-[11px] font-semibold text-slate-600 shadow-sm">
-            單指拖曳・雙指縮放・雙擊放大 2x・點擊站點看詳情
-          </div>
-        </div>
-
-        <!-- Thumb-Friendly Bottom Zoom Dock -->
-        <div class="mt-2.5 flex flex-wrap items-center gap-2 bg-sand rounded-xl border border-slate-200/80 px-3 py-2">
-          <button id="btnZoomOut" type="button" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-ocean text-base font-black leading-none shadow-sm transition" aria-label="縮小">－</button>
-          <input id="zoomSlider" type="range" min="100" max="1000" step="10" value="100" class="zoom-slider flex-1 min-w-[120px]" aria-label="縮放比例滑桿" />
-          <button id="btnZoomIn" type="button" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-ocean text-base font-black leading-none shadow-sm transition" aria-label="放大">＋</button>
-          <button id="btnZoomReset" type="button" class="px-3 py-2 rounded-lg bg-ocean text-white hover:bg-ocean-dark text-xs font-extrabold transition whitespace-nowrap">↺ 重置全圖</button>
-        </div>
-
-        <!-- Station Detail Card -->
-        <div id="fullStationDetail" class="mt-3.5 p-4 rounded-xl bg-ocean-light/75 border border-ocean/15">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-extrabold text-coral uppercase">站點詳情</span>
-                <span id="detailBadges" class="flex flex-wrap gap-1"></span>
-              </div>
-              <div id="detailTitle" class="text-base sm:text-lg font-black text-ocean mt-0.5">點擊地圖上任一站點查看資訊</div>
-              <p id="detailDesc" class="text-xs sm:text-sm text-slate-600 mt-1">有脈動紅圈標記者為「本行程重點站點」（機場、沙上、海雲臺、松亭、廣安、金蓮山、Centum City、蓮山、南浦、札嘎其）。</p>
-              <div id="detailLinks" class="flex flex-wrap gap-2 mt-2.5"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- COMPACT TRIP MAP CONTAINER (hidden by default) -->
-      <div id="compactMapCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="w-full overflow-x-auto no-scrollbar">
-          <svg viewBox="0 0 880 330" class="w-full min-w-[680px] h-auto select-none" role="img" aria-label="本行程精簡路線圖">
-            <rect x="0" y="0" width="880" height="330" rx="14" fill="#F8FAFC" />
-            <line x1="60" y1="145" x2="170" y2="145" stroke="#7D3F98" stroke-width="6" stroke-linecap="round" />
-            <line x1="170" y1="145" x2="820" y2="145" stroke="#2EB04A" stroke-width="6" stroke-linecap="round" />
-            <polyline points="80,250 310,250 310,145 540,68 620,68" fill="none" stroke="#EA5A3A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-            <polyline points="540,68 540,106 585,145" fill="none" stroke="#E2A918" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="710" y1="285" x2="825" y2="285" stroke="#008FD5" stroke-width="5" stroke-dasharray="6 4" stroke-linecap="round" />
-            <line x1="710" y1="145" x2="710" y2="285" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4" />
-            <g id="compactStationsLayer"></g>
-          </svg>
-        </div>
-        <div id="compactStationDetail" class="mt-3.5 p-4 rounded-xl bg-ocean-light/75 border border-ocean/15">
-          <div class="text-xs font-extrabold text-coral uppercase">精簡路線站點詳情</div>
-          <div id="compactDetailTitle" class="text-base font-black text-ocean mt-0.5">點擊上方任一站點查看對應行程</div>
-          <p id="compactDetailDesc" class="text-xs sm:text-sm text-slate-600 mt-1">橘圈標記者為本次旅程重點停靠站。</p>
-          <div id="compactDetailLinks" class="flex flex-wrap gap-2 mt-2.5"></div>
-        </div>
-      </div>
-
-      <!-- 4 Concise Route Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-coral/15 text-coral text-xs font-bold mb-2">Day 1 抵達</span>
-          <p class="text-sm font-bold text-slate-800 leading-relaxed">機場站（金海輕軌）→ 沙上站（轉 2 號線）→ 海雲臺站</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">Day 2 移動</span>
-          <p class="text-sm font-bold text-slate-800 leading-relaxed">海雲臺(203) → 廣安(209) → 金蓮山(210) → Centum City(206) → 水營（轉 3 號線）→ 蓮山(305)</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">Day 2 移宿</span>
-          <p class="text-sm font-bold text-slate-800 leading-relaxed">蓮山(305) → 水營（轉 2 號線）→ 海雲臺取行李 → 西面（轉 1 號線）→ 南浦(111)</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-ocean-light text-ocean text-xs font-bold mb-2">Day 3 回程</span>
-          <p class="text-sm font-bold text-slate-800 leading-relaxed">南浦(111，1 號線) → 西面（轉 2 號線）→ 沙上（轉金海輕軌）→ 機場站</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 7. SEARCHABLE NAVER MAP DIRECTORY ==================== -->
-    <section id="directory" class="scroll-mt-20">
-      <div class="mb-5">
-        <h2 class="text-xl sm:text-2xl font-extrabold text-ocean flex items-center gap-2">
-          <svg class="w-6 h-6 text-naver" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/>
-          </svg>
-          地圖總覽（全部 19 筆 Naver Map 連結）
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">可依天數或分類篩選搜尋，一鍵開啟 Naver Map 或複製連結</p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-5 space-y-3">
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input id="dirSearchInput" type="search" placeholder="搜尋地點、餐廳或天數（例如：湯飯、尾浦、Day 2）..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sand border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean/30" />
-        </div>
-        <div class="flex flex-wrap gap-2" id="dirCategoryBtns">
-          <button type="button" data-cat="全部" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-ocean text-white transition">全部</button>
-          <button type="button" data-cat="Day 1" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Day 1</button>
-          <button type="button" data-cat="Day 2" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Day 2</button>
-          <button type="button" data-cat="Day 3" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Day 3</button>
-          <button type="button" data-cat="美食" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">美食</button>
-          <button type="button" data-cat="景點" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">景點</button>
-          <button type="button" data-cat="交通站點" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">交通站點</button>
-          <button type="button" data-cat="住宿" class="dir-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">住宿</button>
-        </div>
-      </div>
-
-      <div id="directoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
   </main>
 
   <footer class="mt-16 border-t border-slate-200 bg-white">
@@ -792,6 +856,110 @@
 
       function fmtKRW(n) { return '₩' + Math.round(n).toLocaleString('en-US'); }
       function fmtTWD(krw, rate) { return 'NT$' + Math.round(krw * rate).toLocaleString('en-US'); }
+
+      /* ---------- 1. Sticky Nav Active State (Click + Scroll Spy) ---------- */
+      var navLinks = Array.from(document.querySelectorAll('.section-nav-link'));
+      var navSectionIds = navLinks.map(function (a) { return a.getAttribute('data-nav-target'); });
+      var navLockUntil = 0;
+      var activeNavId = navSectionIds[0];
+
+      function scrollNavPillIntoView(pill) {
+        var navList = document.getElementById('sectionNavList');
+        if (!navList || !pill) return;
+        var listRect = navList.getBoundingClientRect();
+        var pillRect = pill.getBoundingClientRect();
+        var nextLeft = navList.scrollLeft + (pillRect.left - listRect.left) - (navList.clientWidth / 2) + (pillRect.width / 2);
+        navList.scrollTo({ left: Math.max(0, nextLeft), behavior: 'smooth' });
+      }
+
+      function setActiveNav(id, shouldScrollPill) {
+        var changed = id !== activeNavId;
+        activeNavId = id;
+        navLinks.forEach(function (a) {
+          var target = a.getAttribute('data-nav-target');
+          var isAct = target === id;
+          if (isAct) {
+            a.className = 'section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-ocean text-white shadow-sm border border-ocean transition';
+            if (shouldScrollPill && changed) scrollNavPillIntoView(a);
+          } else if (target === 'vbp-calc') {
+            a.className = 'section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-vbpA bg-purple-50 hover:bg-purple-100 border border-purple-200 transition';
+          } else {
+            a.className = 'section-nav-link shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-white hover:text-ocean border border-transparent transition';
+          }
+        });
+      }
+
+      function scrollToSection(targetId) {
+        var targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        var navBar = document.querySelector('nav[aria-label="頁面導覽"]');
+        var navHeight = navBar ? navBar.getBoundingClientRect().height : 56;
+        var topY = targetEl.getBoundingClientRect().top + window.scrollY - navHeight - 12;
+        setActiveNav(targetId, false);
+        var activeLink = navLinks.find(function (a) { return a.getAttribute('data-nav-target') === targetId; });
+        if (activeLink) scrollNavPillIntoView(activeLink);
+        navLockUntil = Date.now() + 1200;
+        window.scrollTo({ top: Math.max(0, topY), behavior: 'smooth' });
+        try {
+          history.replaceState(null, '', '#' + targetId);
+        } catch (err) {}
+      }
+
+      function initSectionNavSpy() {
+        navLinks.forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            scrollToSection(a.getAttribute('data-nav-target'));
+          });
+        });
+
+        var checklistEl = document.getElementById('checklist');
+        if (checklistEl) {
+          checklistEl.addEventListener('click', function (e) {
+            var anchor = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+            if (!anchor) return;
+            var tid = anchor.getAttribute('href').slice(1);
+            if (document.getElementById(tid)) {
+              e.preventDefault();
+              scrollToSection(tid);
+            }
+          });
+        }
+
+        // Release click lock immediately when user scrolls manually
+        window.addEventListener('wheel', function () { navLockUntil = 0; }, { passive: true });
+        window.addEventListener('touchstart', function () { navLockUntil = 0; }, { passive: true });
+
+        var ticking = false;
+        function updateOnScroll() {
+          if (Date.now() < navLockUntil) return;
+          var nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40);
+          if (nearBottom) {
+            setActiveNav(navSectionIds[navSectionIds.length - 1], true);
+            return;
+          }
+          var offset = 150;
+          var current = navSectionIds[0];
+          navSectionIds.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && el.getBoundingClientRect().top <= offset) {
+              current = id;
+            }
+          });
+          setActiveNav(current, true);
+        }
+
+        window.addEventListener('scroll', function () {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(function () {
+              updateOnScroll();
+              ticking = false;
+            });
+          }
+        }, { passive: true });
+        updateOnScroll();
+      }
 
       /* ---------- 2. Booking Code Mask Toggle (Default Masked) ---------- */
       var codesHidden = true;
@@ -928,412 +1096,535 @@
         },
       ];
 
-      function buildHotteokSvgHtml() {
+      // Build inline SVG landmark guide for the Haeundae hotteok stall
+      function buildHotteokSvg() {
         return (
-          '<div class="mt-3 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-inner">' +
-            '<div class="px-3 py-1.5 bg-amber-50 border-b border-amber-200/70 flex items-center justify-between text-[11px] font-bold text-amber-800">' +
-              '<span>📍 糖餅攤位周邊地標導覽圖</span><span>구남로41번길 × 중동1로</span>' +
+          '<div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<span class="text-xs font-extrabold text-ocean">糖餅周邊方位示意圖（對應實景截圖）</span>' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                '<button type="button" data-copy-text="데일리팡 해운대본점" data-copy-msg="已複製韓文地標：데일리팡 해운대본점" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-ocean text-ocean text-[11px] font-bold transition">複製地標</button>' +
+                '<a href="https://map.naver.com/p/search/%EB%8D%B0%EC%9D%BC%EB%A6%AC%ED%8C%A1%20%ED%95%B4%EC%9A%B4%EB%8C%80%EB%B3%B8%EC%A0%90" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-naver hover:bg-naver-dark text-white text-[11px] font-bold transition">搜尋周邊地標 ↗</a>' +
+              '</div>' +
             '</div>' +
-            '<svg viewBox="0 0 420 265" class="w-full h-auto block" role="img" aria-label="海雲台糖餅周邊地標導覽圖">' +
-              '<rect width="420" height="265" fill="#FFFFFF" />' +
-              '<rect x="0" y="102" width="420" height="32" fill="#F1F5F9" />' +
-              '<rect x="135" y="0" width="38" height="265" fill="#F1F5F9" />' +
-              '<rect x="275" y="0" width="34" height="265" fill="#F1F5F9" />' +
-              '<text x="154" y="128" text-anchor="middle" font-size="10" fill="#64748B" transform="rotate(-90 154 128)" font-weight="600">구남로41번길</text>' +
-              '<text x="292" y="88" text-anchor="middle" font-size="10" fill="#64748B" transform="rotate(-65 292 88)" font-weight="600">중동1로</text>' +
-              '<text x="385" y="121" text-anchor="middle" font-size="10" fill="#64748B" font-weight="600">중동1로</text>' +
-              '<path d="M0,0 L126,0 L126,88 L102,96 L0,96 Z" fill="#FDECE1" stroke="#E8C9B5" stroke-width="1" />' +
-              '<path d="M126,178 L215,140 L278,162 L245,265 L105,265 Z" fill="#FDECE1" stroke="#E8C9B5" stroke-width="1" />' +
-              '<polygon points="48,265 100,206 140,265" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />' +
-              '<text x="64" y="28" text-anchor="middle" font-size="11" fill="#C2410C" font-weight="700">부다면옥</text>' +
-              '<text x="72" y="54" text-anchor="middle" font-size="10" fill="#DC2626" font-weight="700">💊 해운대약국</text>' +
-              '<text x="72" y="67" text-anchor="middle" font-size="9" fill="#64748B">（海雲台藥局）</text>' +
-              '<text x="24" y="74" text-anchor="middle" font-size="10" fill="#475569" font-weight="700">아궁이</text>' +
-              '<circle cx="192" cy="108" r="5" fill="#94A3B8" />' +
-              '<text x="192" y="124" text-anchor="middle" font-size="10" fill="#475569" font-weight="700">入口動線 (입구)</text>' +
-              '<rect x="292" y="164" width="14" height="14" rx="3" fill="#2563EB" /><text x="299" y="175" text-anchor="middle" font-size="9" fill="#FFFFFF">🚌</text>' +
-              '<rect x="310" y="176" width="14" height="14" rx="3" fill="#2563EB" /><text x="317" y="187" text-anchor="middle" font-size="9" fill="#FFFFFF">🚌</text>' +
-              '<g transform="translate(216,158)"><path d="M0,-18 C-10,-18 -16,-11 -16,-2 C-16,10 0,24 0,24 C0,24 16,10 16,-2 C16,-11 10,-18 0,-18 Z" fill="#EF4444" stroke="#FFFFFF" stroke-width="2" /><circle cx="0" cy="-2" r="5" fill="#FFFFFF" /></g>' +
-              '<text x="216" y="196" text-anchor="middle" font-size="11" fill="#0F172A" font-weight="800">데일리팡 해운대본점</text>' +
-              '<text x="216" y="210" text-anchor="middle" font-size="10" fill="#475569" font-weight="600">（每日龐海雲台本店）</text>' +
-              '<text x="195" y="239" text-anchor="middle" font-size="10" fill="#B45309" font-weight="700">1988 홍스비어</text>' +
-              '<circle cx="88" cy="212" r="10" fill="#03C75A" stroke="#FFFFFF" stroke-width="2" /><text x="88" y="216" text-anchor="middle" font-size="11" fill="#FFFFFF">★</text>' +
-              '<text x="88" y="235" text-anchor="middle" font-size="9" fill="#0F172A" font-weight="700">해운대31cm해물칼국수</text>' +
-              '<text x="88" y="247" text-anchor="middle" font-size="8.5" fill="#334155" font-weight="600">（海雲台31cm海鮮刀削麵直營店）</text>' +
-              '<line x1="334" y1="184" x2="412" y2="152" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="5 5" />' +
-            '</svg>' +
+            '<div class="w-full overflow-hidden rounded-lg border border-slate-200 bg-white">' +
+              '<svg viewBox="0 0 420 265" class="w-full h-auto block" role="img" aria-label="海雲台糖餅周邊地標示意圖">' +
+                '<rect x="0" y="0" width="420" height="265" fill="#FFFFFF" />' +
+                '<!-- Upper-left building block -->' +
+                '<polygon points="0,0 165,0 175,68 122,126 0,126" fill="#FCEEE3" stroke="#E2D3C5" stroke-width="1.5" />' +
+                '<!-- Upper-right building block -->' +
+                '<polygon points="348,0 420,0 420,56 382,38" fill="#FCEEE3" stroke="#E2D3C5" stroke-width="1.5" />' +
+                '<!-- Main bottom building block -->' +
+                '<polygon points="95,265 135,196 226,158 310,192 340,265" fill="#FCEEE3" stroke="#E2D3C5" stroke-width="1.5" />' +
+                '<!-- Bottom-left triangle block -->' +
+                '<polygon points="35,265 88,210 112,265" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />' +
+                '<!-- Road lines & crosswalk dashes -->' +
+                '<line x1="125" y1="168" x2="188" y2="96" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4" />' +
+                '<line x1="334" y1="176" x2="420" y2="148" stroke="#CBD5E1" stroke-width="5" stroke-dasharray="5 6" />' +
+                '<!-- Road labels -->' +
+                '<text x="168" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B" transform="rotate(-48 168 132)">구남로41번길</text>' +
+                '<text x="275" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B" transform="rotate(34 275 102)">중동1로</text>' +
+                '<text x="386" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">중동1로</text>' +
+                '<!-- Entrance marker -->' +
+                '<circle cx="192" cy="82" r="6" fill="#E2E8F0" stroke="#64748B" stroke-width="1" />' +
+                '<text x="192" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">입구</text>' +
+                '<!-- Upper-left shop landmarks -->' +
+                '<circle cx="68" cy="24" r="7" fill="#E8845F" />' +
+                '<text x="68" y="42" text-anchor="middle" font-size="10" font-weight="700" fill="#9A5138">부다면옥</text>' +
+                '<circle cx="28" cy="70" r="7" fill="#94A3B8" />' +
+                '<text x="28" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">아궁이</text>' +
+                '<circle cx="96" cy="76" r="7" fill="#E57373" />' +
+                '<text x="96" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#B94A48">해운대약국</text>' +
+                '<!-- Upper-right cafe -->' +
+                '<text x="394" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#9A5138">메가M</text>' +
+                '<!-- Bus stop icons on east edge -->' +
+                '<rect x="294" y="160" width="14" height="14" rx="3" fill="#0284C7" />' +
+                '<text x="301" y="171" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">B</text>' +
+                '<rect x="308" y="182" width="14" height="14" rx="3" fill="#0284C7" />' +
+                '<text x="315" y="193" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">B</text>' +
+                '<!-- Primary Red Pin: Daily Pang Haeundae -->' +
+                '<path d="M222,188 C210,174 205,163 205,155 C205,145 213,137 222,137 C231,137 239,145 239,155 C239,163 234,174 222,188 Z" fill="#EF4444" stroke="#FFFFFF" stroke-width="2" />' +
+                '<circle cx="222" cy="154" r="5" fill="#FFFFFF" />' +
+                '<rect x="166" y="192" width="112" height="30" rx="5" fill="#FFFFFF" fill-opacity="0.92" stroke="#FECACA" stroke-width="1" />' +
+                '<text x="222" y="205" text-anchor="middle" font-size="10" font-weight="900" fill="#1E293B">데일리팡 해운대본점</text>' +
+                '<text x="222" y="218" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C">每日龐海雲台本店</text>' +
+                '<!-- 1988 Hongs Beer below pin -->' +
+                '<text x="195" y="246" text-anchor="middle" font-size="10" font-weight="700" fill="#9A5138">1988 홍스비어</text>' +
+                '<!-- Bottom-left Green Star: 31cm Kalguksu -->' +
+                '<circle cx="76" cy="212" r="9" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.5" />' +
+                '<text x="76" y="215.5" text-anchor="middle" font-size="10" font-weight="900" fill="#FFFFFF">★</text>' +
+                '<text x="76" y="236" text-anchor="middle" font-size="9" font-weight="800" fill="#1E293B">海雲台 31cm</text>' +
+                '<text x="76" y="248" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">海鮮刀削麵直營店</text>' +
+              '</svg>' +
+            '</div>' +
           '</div>'
         );
       }
 
-      var stopsDoneState = loadStorage('busan2026_stops_v2', {});
-      var currentDayTab = 'day1';
+      var activeDayTab = 'day1';
+      var doneStops = loadStorage('busan2026_done_v2', {});
 
+      // Render Day 1–3 timeline cards with localStorage visited toggle and Naver links
       function renderTimeline() {
         var container = document.getElementById('timelineContainer');
+        if (!container) return;
         container.innerHTML = '';
-        var daysToShow = currentDayTab === 'all' ? itineraryDays : itineraryDays.filter(function (d) { return d.id === currentDayTab; });
+
+        var daysToShow = activeDayTab === 'all'
+          ? itineraryDays
+          : itineraryDays.filter(function (d) { return d.id === activeDayTab; });
 
         daysToShow.forEach(function (day) {
-          var section = document.createElement('div');
-          section.className = 'space-y-4';
-          var headerDiv = document.createElement('div');
-          headerDiv.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-ocean/10"><div><span class="text-xs font-extrabold uppercase tracking-wider text-coral">' + day.label + ' · ' + day.date + '</span><h3 class="text-lg sm:text-xl font-black text-ocean mt-0.5">' + day.theme + '</h3></div></div>';
-          section.appendChild(headerDiv);
+          var block = document.createElement('div');
+          block.className = 'space-y-4';
 
-          if (day.pills) {
-            var pillsWrap = document.createElement('div');
-            pillsWrap.className = 'flex flex-col sm:flex-row flex-wrap gap-2';
-            day.pills.forEach(function (p) {
-              var span = document.createElement('div');
-              span.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold leading-snug ' + p.cls;
-              span.textContent = p.text;
-              pillsWrap.appendChild(span);
-            });
-            section.appendChild(pillsWrap);
-          }
+          var pillsHtml = (day.pills || []).map(function (p) {
+            return '<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ' + p.cls + '">' + p.text + '</span>';
+          }).join('');
+
+          var header = document.createElement('div');
+          header.className = 'bg-white rounded-2xl border border-slate-200 px-5 py-4 shadow-sm flex flex-wrap items-center justify-between gap-3';
+          header.innerHTML =
+            '<div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="px-2.5 py-0.5 rounded-lg bg-ocean text-white text-xs font-black tracking-wide">' + day.label + '</span>' +
+                '<span class="text-sm font-bold text-coral">' + day.date + '</span>' +
+              '</div>' +
+              '<h3 class="text-lg sm:text-xl font-black text-ocean mt-1">' + day.theme + '</h3>' +
+            '</div>' +
+            (pillsHtml ? '<div class="flex flex-wrap gap-2">' + pillsHtml + '</div>' : '');
+          block.appendChild(header);
 
           var list = document.createElement('div');
-          list.className = 'space-y-3';
+          list.className = 'relative pl-6 sm:pl-8 space-y-3 border-l-2 border-slate-200 ml-3';
+
           day.stops.forEach(function (stop) {
-            var done = !!stopsDoneState[stop.id];
+            var isDone = !!doneStops[stop.id];
             var card = document.createElement('article');
-            card.className = 'stop-card bg-white rounded-2xl border p-4 sm:p-5 ' + (done ? 'is-done border-naver/40' : 'border-slate-200');
-            var badgesHtml = stop.badges.map(function (b) {
-              return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + (badgeStyles[b] || 'bg-slate-100 text-slate-700') + '">' + b + '</span>';
+            card.className = 'stop-card relative bg-white rounded-2xl border p-4 shadow-sm ' +
+              (isDone ? 'is-done border-naver/40' : 'border-slate-200');
+
+            // Timeline step badge button (tap to mark visited)
+            var dotBtn = document.createElement('button');
+            dotBtn.type = 'button';
+            dotBtn.title = isDone ? '取消已完成標記' : '標記為已完成';
+            dotBtn.className = 'absolute -left-[37px] sm:-left-[45px] top-4 w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-black shadow-sm transition ' +
+              (isDone ? 'bg-naver border-naver text-white' : 'bg-white border-ocean text-ocean hover:bg-ocean hover:text-white');
+            dotBtn.textContent = isDone ? '✓' : String(stop.num);
+            dotBtn.addEventListener('click', function () {
+              doneStops[stop.id] = !doneStops[stop.id];
+              saveStorage('busan2026_done_v2', doneStops);
+              renderTimeline();
+            });
+            card.appendChild(dotBtn);
+
+            var badgesHtml = (stop.badges || []).map(function (b) {
+              return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (badgeStyles[b] || 'bg-slate-100 text-slate-600') + '">' + b + '</span>';
             }).join('');
-            var topRow = '<div class="flex items-start justify-between gap-3"><div class="flex items-start gap-3 min-w-0 flex-1">' +
-              '<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ' + (done ? 'bg-naver text-white' : 'bg-ocean text-white') + '">' + (done ? '✓' : stop.num) + '</span>' +
-              '<div class="min-w-0 flex-1"><div class="flex flex-wrap gap-1.5 mb-1.5">' + badgesHtml + '</div>' +
-              '<h4 class="font-bold text-sm sm:text-base leading-snug ' + (done ? 'line-through text-slate-500' : 'text-slate-900') + '">' + stop.title + '</h4>' +
-              (stop.note ? '<p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">' + stop.note + '</p>' : '') +
-              '</div></div><button type="button" data-stop-toggle="' + stop.id + '" class="shrink-0 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ' +
-              (done ? 'bg-naver/15 border-naver/40 text-naver-dark' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-ocean hover:text-ocean') + '">' + (done ? '已去過 ✓' : '標記完成') + '</button></div>';
-            var extraHtml = '';
+
+            var linksHtml = (stop.links || []).map(function (l) {
+              return '<a href="' + l.url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-naver hover:bg-naver-dark text-white text-xs font-bold shadow-sm transition">' +
+                '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>' +
+                l.label + ' ↗</a>';
+            }).join('');
+
+            var extraActionsHtml = '';
             if (stop.address) {
-              extraHtml += '<div class="mt-3 flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-sand border border-slate-200/80"><span class="text-xs text-slate-600 font-medium flex-1 min-w-[180px]">地址：' + stop.address + '</span><button type="button" data-copy-addr="' + stop.address + '" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-ocean text-xs font-bold text-ocean transition">複製地址</button></div>';
+              extraActionsHtml +=
+                '<div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">' +
+                  '<span class="px-2.5 py-1 rounded-lg bg-sand border border-slate-200 font-medium">地址：' + stop.address + '</span>' +
+                  '<button type="button" data-copy-text="부산광역시 연제구 연산동 603-23" data-copy-msg="已複製韓文地址" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-ocean text-ocean font-bold transition">複製韓文地址</button>' +
+                '</div>';
             }
-            if (stop.hasHotteokMap) extraHtml += buildHotteokSvgHtml();
-            if (stop.links && stop.links.length) {
-              extraHtml += '<div class="mt-3.5 flex flex-wrap gap-2 pl-10">' + stop.links.map(function (lnk) {
-                return '<a href="' + lnk.url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-naver hover:bg-naver-dark text-white text-xs font-bold shadow-sm transition">' + lnk.label + ' · Naver Map ↗</a>';
-              }).join('') + '</div>';
+            if (stop.id === 'd2-6') {
+              extraActionsHtml +=
+                '<button type="button" data-copy-text="엽기떡볶이" data-copy-msg="已複製外送關鍵字：엽기떡볶이" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold transition">複製外送關鍵字：엽기떡볶이</button>';
             }
-            card.innerHTML = topRow + extraHtml;
+
+            var body = document.createElement('div');
+            body.innerHTML =
+              '<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' + badgesHtml + '</div>' +
+                '<button type="button" data-toggle-stop="' + stop.id + '" class="text-[11px] font-bold transition ' + (isDone ? 'text-naver' : 'text-slate-400 hover:text-ocean') + '">' +
+                  (isDone ? '已造訪 ✓' : '標記已去過') +
+                '</button>' +
+              '</div>' +
+              '<h4 class="text-sm sm:text-base font-extrabold leading-snug ' + (isDone ? 'line-through text-slate-400' : 'text-slate-900') + '">' + stop.title + '</h4>' +
+              (stop.note ? '<p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">' + stop.note + '</p>' : '') +
+              (stop.address ? extraActionsHtml : '') +
+              (stop.hasHotteokMap ? buildHotteokSvg() : '') +
+              ((linksHtml || stop.id === 'd2-6')
+                ? '<div class="flex flex-wrap items-center gap-2 mt-3">' + linksHtml + (stop.id === 'd2-6' ? extraActionsHtml : '') + '</div>'
+                : '');
+
+            card.appendChild(body);
             list.appendChild(card);
           });
-          section.appendChild(list);
-          container.appendChild(section);
+
+          block.appendChild(list);
+          container.appendChild(block);
         });
 
-        container.querySelectorAll('[data-stop-toggle]').forEach(function (btn) {
+        // Wire toggle-done text buttons inside cards
+        container.querySelectorAll('[data-toggle-stop]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            var id = btn.getAttribute('data-stop-toggle');
-            stopsDoneState[id] = !stopsDoneState[id];
-            saveStorage('busan2026_stops_v2', stopsDoneState);
+            var sid = btn.getAttribute('data-toggle-stop');
+            doneStops[sid] = !doneStops[sid];
+            saveStorage('busan2026_done_v2', doneStops);
             renderTimeline();
           });
         });
-        container.querySelectorAll('[data-copy-addr]').forEach(function (btn) {
-          btn.addEventListener('click', function () { copyText(btn.getAttribute('data-copy-addr'), '已複製地址！'); });
+
+        // Wire generic copy buttons (address, Baemin keyword, hotteok landmark)
+        container.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            copyText(btn.getAttribute('data-copy-text'), btn.getAttribute('data-copy-msg'));
+          });
         });
       }
 
       document.querySelectorAll('.day-tab').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          currentDayTab = btn.getAttribute('data-day-tab');
+          activeDayTab = btn.getAttribute('data-day-tab');
           document.querySelectorAll('.day-tab').forEach(function (b) {
-            var active = b.getAttribute('data-day-tab') === currentDayTab;
-            if (active) b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-ocean text-white shadow-sm';
-            else if (b.getAttribute('data-day-tab') === 'all') b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-coral border border-coral/40 hover:bg-coral/5';
-            else b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-600 border border-slate-200 hover:border-ocean/40';
+            var id = b.getAttribute('data-day-tab');
+            var act = id === activeDayTab;
+            if (act) {
+              b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-ocean text-white shadow-sm';
+            } else if (id === 'all') {
+              b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-coral border border-coral/40 hover:bg-coral/5';
+            } else {
+              b.className = 'day-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-600 border border-slate-200 hover:border-ocean/40';
+            }
           });
           renderTimeline();
         });
       });
 
-      /* ---------- 5. VISIT BUSAN PASS CALCULATOR ---------- */
-      var vbpAttractions = [
-        // Group A (Purple - 11 items)
-        { id: 'a-luge', group: 'A', name: 'Skyline Luge 釜山斜坡滑車', area: '機張', price: 34000, tripBadge: '本行程 Day 1', note: '參考 2 回券' },
-        { id: 'a-spaland', group: 'A', name: '新世界 Spa Land 汗蒸幕', area: 'Centum City', price: 26000, tripBadge: '本行程 Day 2' },
-        { id: 'a-lotte', group: 'A', name: '釜山樂天世界', area: '機張', price: 49000 },
-        { id: 'a-xthesky', group: 'A', name: 'Busan X the SKY 觀景台', area: '海雲台', price: 29000 },
-        { id: 'a-clubd', group: 'A', name: 'Club D Oasis 空中水上樂園', area: '海雲台', price: 33000 },
-        { id: 'a-aqua', group: 'A', name: 'Hotel Aqua Palace Spa', area: '廣安里', price: 30000 },
-        { id: 'a-citybus', group: 'A', name: '釜山觀光旅遊巴士', area: '市區多點', price: 20000 },
-        { id: 'a-taekwondo', group: 'A', name: '大榮跆拳道', area: '東萊', price: 50000 },
-        { id: 'a-surfsj', group: 'A', name: '衝浪者松亭店', area: '松亭', price: 30000 },
-        { id: 'a-yacht', group: 'A', name: '鑽石灣遊艇', area: '南區', price: 40000, warn: '2026/12/31 停止免費' },
-        { id: 'a-surfddp', group: 'A', name: '衝浪者多大浦店', area: '沙下', price: 30000, warn: '2026/12/31 停止免費' },
-        // Group B (Blue - 20 items)
-        { id: 'b-beach', group: 'B', name: '海雲台海岸列車全站券', area: '尾浦/青沙浦/松亭', price: 16000, tripBadge: '本行程 Day 1', note: '不含膠囊列車' },
-        { id: 'b-arte', group: 'B', name: 'Arte Museum 釜山', area: '影島', price: 25000, priceWeekday: 22000, tripBadge: '本行程 Day 3 週日' },
-        { id: 'b-tower', group: 'B', name: '釜山塔／鑽石塔', area: '龍頭山公園', price: 12000, tripBadge: '本行程 Day 3 順路' },
-        { id: 'b-songdo-std', group: 'B', name: '松島海上纜車-一般車廂', area: '松島', price: 19000 },
-        { id: 'b-songdo-cry', group: 'B', name: '松島海上纜車-水晶車廂', area: '松島', price: 24000, note: '與一般車廂擇一' },
-        { id: 'b-rm', group: 'B', name: 'Running Man 體驗館', area: '西面', price: 19000 },
-        { id: 'b-hillspa', group: 'B', name: 'Hill Spa 汗蒸幕', area: '海雲台', price: 19000 },
-        { id: 'b-m1', group: 'B', name: 'Museum One', area: '海雲台', price: 18000 },
-        { id: 'b-brick', group: 'B', name: '釜山積木樂園 Brick Campus', area: '機張', price: 15000 },
-        { id: 'b-flip', group: 'B', name: 'Flipbook Studio 手翻書', area: '南浦', price: 15000 },
-        { id: 'b-laser', group: 'B', name: 'Samjeong Tower 雷射槍競技場', area: '西面', price: 14000 },
-        { id: 'b-movie', group: 'B', name: '釜山電影體驗博物館', area: '南浦', price: 12000 },
-        { id: 'b-hanbok1', group: 'B', name: '甘川浪漫韓服', area: '甘川洞', price: 12000 },
-        { id: 'b-hanbok2', group: 'B', name: '哲秀與英熙韓服', area: '甘川洞', price: 12000 },
-        { id: 'b-bamboo', group: 'B', name: '機張九頭山竹林', area: '機張', price: 8000 },
-        { id: 'b-marine', group: 'B', name: '國立海洋博物館 4D 影像館', area: '影島', price: 5000 },
-        { id: 'b-science', group: 'B', name: '國立釜山科學館', area: '機張', price: 4000 },
-        { id: 'b-cloud', group: 'B', name: '松島龍宮雲橋', area: '松島', price: 1000 },
-        { id: 'b-eco', group: 'B', name: '洛東江生態探訪船', area: '沙下', price: 7000, warn: '2026/12/31 停止免費' },
-        { id: 'b-danubi', group: 'B', name: '太宗台 Danubi 列車', area: '影島', price: 4000, warn: '2026/07 起暫停／2026/12/31 停止免費' },
-      ];
+      /* ---------- Hero Copy Summary & Web Share Buttons ---------- */
+      function buildShareSummaryText() {
+        var lines = [
+          '釜山三日輕旅行 2026（12/04 五 – 12/06 日）',
+          '去程：7C6164｜2026.12.04 02:50 桃園T1 → 06:10 釜山國際航廈',
+          '回程：7C6163｜2026.12.06 22:00 釜山國際航廈 → 23:50 桃園T1',
+          '',
+          '【行前提醒】',
+          '• 韓國電子入境卡：https://e-arrivalcard.go.kr',
+          '• 評估 Visit Busan Pass（BIG3/BIG5/24H/48H），天空膠囊需另購',
+          '',
+          '【每日重點與 Naver Map 連結】',
+        ];
+        itineraryDays.forEach(function (day) {
+          lines.push('');
+          lines.push('▶ ' + day.label + '（' + day.date + '）' + day.theme);
+          day.stops.forEach(function (s) {
+            lines.push(s.num + '. ' + s.title);
+            (s.links || []).forEach(function (l) {
+              lines.push('   - ' + l.label + '：' + l.url);
+            });
+          });
+        });
+        return lines.join('\n');
+      }
 
-      var vbpSelected = new Set(['a-luge', 'a-spaland', 'b-beach', 'b-arte']);
-      var vbpSpan = '3d';
-      var vbpArteHoliday = true;
+      document.getElementById('btnCopySummary').addEventListener('click', function () {
+        copyText(buildShareSummaryText(), '已複製完整行程與 Naver Map 連結！');
+      });
+
+      document.getElementById('btnShare').addEventListener('click', function () {
+        var shareUrl = window.location.href;
+        if (navigator.share && shareUrl.indexOf('http') === 0) {
+          navigator.share({
+            title: '釜山三日輕旅行 2026',
+            text: '2026.12.04 – 12.06 釜山行程手冊（含全區地鐵圖、Pass 試算與 Naver Map 連結）',
+            url: shareUrl,
+          }).catch(function (err) {
+            if (err && err.name !== 'AbortError') {
+              copyText(shareUrl, '已複製網站連結！');
+            }
+          });
+        } else {
+          copyText(shareUrl.indexOf('http') === 0 ? shareUrl : buildShareSummaryText(), shareUrl.indexOf('http') === 0 ? '已複製網站連結！' : '已複製行程分享摘要！');
+        }
+      });
+
+      /* ---------- 5. VISIT BUSAN PASS CALCULATOR (2026 PRICES & A/B RULES) ---------- */
       var vbpRate = 0.0233;
+      var vbpArteHoliday = true;
+      var vbpSpan = '3d';
       var vbpFilter = 'all';
       var vbpSearch = '';
+      var vbpSelected = { luge: true, spaland: true, arte: true, beach_train: true };
 
-      function getPrice(item) {
-        if (item.id === 'b-arte') return vbpArteHoliday ? 25000 : 22000;
-        return item.price;
+      // 11 Group A (Purple) + 20 Group B (Blue) = 31 attractions
+      var vbpAttractions = [
+        // Group A (11)
+        { id: 'lotte_world', name: '樂天世界冒險樂園釜山', group: 'A', area: '機張', price: 49000, note: '1 Day 成人參考價' },
+        { id: 'luge', name: 'Skyline Luge 釜山斜坡滑車', group: 'A', area: '機張', price: 31000, trip: true, note: 'Day 1 行程｜滑車體驗' },
+        { id: 'spaland', name: '新世界 Spa Land 汗蒸幕', group: 'A', area: 'Centum City', price: 25000, trip: true, note: 'Day 2 行程｜4 小時入場' },
+        { id: 'xthesky', name: 'BUSAN X the SKY 觀景台', group: 'A', area: '海雲台', price: 29000, note: '100 樓高空海景' },
+        { id: 'diamond_bay', name: '鑽石灣遊艇（Diamond Bay）', group: 'A', area: '龍湖', price: 40000, note: '廣安大橋航線' },
+        { id: 'club_d', name: 'Club D Oasis 汗蒸幕水上樂園', group: 'A', area: '海雲台', price: 33000, note: '海景無邊際水療' },
+        { id: 'aqua_palace', name: 'Hotel Aqua Palace Spa', group: 'A', area: '廣安里', price: 30000, note: '汗蒸幕與桑拿' },
+        { id: 'taekwondo', name: '大榮跆拳道體驗', group: 'A', area: '市區', price: 50000, note: '文化互動表演' },
+        { id: 'city_tour', name: '釜山城市觀光巴士', group: 'A', area: '釜山站', price: 20000, note: '紅／綠線隨上隨下' },
+        { id: 'surf_holic', name: 'Surf Holic 松亭衝浪', group: 'A', area: '松亭', price: 30000, note: '松亭海灘體驗' },
+        { id: 'yacht_holic', name: 'Yacht Holic 遊艇體驗', group: 'A', area: '海雲台', price: 35000, note: '日間／夕陽航次' },
+        // Group B (20)
+        { id: 'arte', name: 'Arte Museum 釜山', group: 'B', area: '影島', price: 25000, weekdayPrice: 22000, trip: true, note: 'Day 3 行程｜週日屬假日票價' },
+        { id: 'beach_train', name: '海雲台藍線公園 海岸列車', group: 'B', area: '海雲台', price: 16000, trip: true, note: 'Day 1 行程｜不含天空膠囊' },
+        { id: 'busan_tower', name: '釜山塔（龍頭山公園）', group: 'B', area: '南浦', price: 12000, trip: true, note: 'Day 3 順路推薦加選' },
+        { id: 'songdo_cable', name: '松島海上纜車（一般車廂）', group: 'B', area: '松島', price: 19000, note: '透明車廂需補差價' },
+        { id: 'songdo_bridge', name: '松島龍宮雲橋', group: 'B', area: '松島', price: 1000, note: '跨海景觀步道' },
+        { id: 'museum_one', name: 'Museum ONE 現代美術館', group: 'B', area: 'Centum City', price: 18000, note: '室內光影展覽' },
+        { id: 'running_man', name: 'Running Man 主題體驗館', group: 'B', area: '西面', price: 19000, note: '室內闖關設施' },
+        { id: 'film_museum', name: '釜山電影體驗博物館', group: 'B', area: '南浦', price: 18000, note: '龍頭山公園旁' },
+        { id: 'brick_campus', name: 'Brick Campus 積木校園', group: 'B', area: '釜山', price: 15000, note: '創意積木展區' },
+        { id: 'hill_spa', name: 'Hill Spa 汗蒸幕', group: 'B', area: '海雲台', price: 19000, note: '迎月嶺海景汗蒸' },
+        { id: 'ahopsan', name: '機張九頭山竹林', group: 'B', area: '機張', price: 8000, note: '古裝劇拍攝竹林' },
+        { id: 'danubi', name: '太宗台 Danubi 列車', group: 'B', area: '影島', price: 4000, note: '使用前請確認營運公告' },
+        { id: 'gamcheon_hanbok', name: '甘川浪漫韓服', group: 'B', area: '甘川洞', price: 12000, note: '韓服租借體驗' },
+        { id: 'cheolsu_hanbok', name: '哲秀與英熙（韓服／校服）', group: 'B', area: '甘川洞', price: 12000, note: '甘川洞熱門租借' },
+        { id: 'ibgogage', name: 'ibgogage 韓服租借', group: 'B', area: '甘川洞', price: 12000, note: '韓服／復古校服' },
+        { id: 'haeon_hanbok', name: '海雲台 HAEON 韓服', group: 'B', area: '海雲台', price: 20000, note: '海邊拍照韓服' },
+        { id: 'flipbook', name: 'Flipbook Studio 手翻書', group: 'B', area: '甘川洞/南浦', price: 15000, note: '迷你動態紀念書' },
+        { id: 'diaegg', name: 'DiAegg 密室逃脫', group: 'B', area: '西面', price: 38000, note: '西面室內體驗' },
+        { id: 'laser_arena', name: 'Samjeong 雷射槍競技場', group: 'B', area: '西面', price: 14000, note: '西面室内對戰' },
+        { id: 'nakdong_cruise', name: '洛東江生態探訪船', group: 'B', area: '沙下/洛東江', price: 10000, note: '生態遊船導覽' },
+      ];
+
+      function getAttrPrice(attr) {
+        if (attr.id === 'arte') return vbpArteHoliday ? attr.price : attr.weekdayPrice;
+        return attr.price;
       }
 
-      function computeVbp() {
-        var selA = [], selB = [];
-        vbpAttractions.forEach(function (item) {
-          if (vbpSelected.has(item.id)) {
-            var copy = Object.assign({}, item, { curPrice: getPrice(item) });
-            if (item.group === 'A') selA.push(copy);
-            else selB.push(copy);
-          }
-        });
-        selA.sort(function (a, b) { return b.curPrice - a.curPrice; });
-        selB.sort(function (a, b) { return b.curPrice - a.curPrice; });
-        var allSel = selA.concat(selB);
-        var sumAll = allSel.reduce(function (s, i) { return s + i.curPrice; }, 0);
+      // Compute optimal cost across Single / BIG 3 / BIG 5 / 24H / 48H
+      function evaluateVbpPlans(selectedList) {
+        var selA = selectedList.filter(function (a) { return a.group === 'A'; }).sort(function (a, b) { return getAttrPrice(b) - getAttrPrice(a); });
+        var selB = selectedList.filter(function (a) { return a.group === 'B'; }).sort(function (a, b) { return getAttrPrice(b) - getAttrPrice(a); });
+        var singleTotal = selectedList.reduce(function (sum, a) { return sum + getAttrPrice(a); }, 0);
 
-        // BIG 3 (1A + 2B, ₩45,000)
-        var b3Cover = selA.slice(0, 1).concat(selB.slice(0, 2));
-        var b3Left = selA.slice(1).concat(selB.slice(2));
-        var b3CoverVal = b3Cover.reduce(function (s, i) { return s + i.curPrice; }, 0);
-        var b3Total = 45000 + (sumAll - b3CoverVal);
-        var b3UnusedA = Math.max(0, 1 - selA.length);
-        var b3UnusedB = Math.max(0, 2 - selB.length);
-
-        // BIG 5 (2A + 3B, ₩65,000)
-        var b5Cover = selA.slice(0, 2).concat(selB.slice(0, 3));
-        var b5Left = selA.slice(2).concat(selB.slice(3));
-        var b5CoverVal = b5Cover.reduce(function (s, i) { return s + i.curPrice; }, 0);
-        var b5Total = 65000 + (sumAll - b5CoverVal);
-        var b5UnusedA = Math.max(0, 2 - selA.length);
-        var b5UnusedB = Math.max(0, 3 - selB.length);
+        function evalBig(key, name, basePrice, maxA, maxB) {
+          var covA = selA.slice(0, maxA);
+          var remA = selA.slice(maxA);
+          var covB = selB.slice(0, maxB);
+          var remB = selB.slice(maxB);
+          var extra = remA.concat(remB).reduce(function (sum, a) { return sum + getAttrPrice(a); }, 0);
+          var unusedA = Math.max(0, maxA - covA.length);
+          var unusedB = Math.max(0, maxB - covB.length);
+          var parts = ['套票 ' + fmtKRW(basePrice)];
+          if (extra > 0) parts.push('另購 ' + fmtKRW(extra));
+          return {
+            key: key, name: name, eligible: true,
+            passPrice: basePrice, extraPrice: extra, total: basePrice + extra,
+            subtitle: 'A選' + maxA + '＋B選' + maxB + '（180天內）',
+            detail: parts.join(' ＋ '),
+            unusedA: unusedA, unusedB: unusedB,
+            extraItems: remA.concat(remB),
+          };
+        }
 
         var options = [
-          { key: 'single', name: '全部單買', total: sumAll, passCost: 0, cover: [], left: allSel, eligible: true, badge: '無使用限制' },
-          { key: 'big3', name: 'BIG 3 數量卡', total: b3Total, passCost: 45000, cover: b3Cover, left: b3Left, eligible: true, unusedA: b3UnusedA, unusedB: b3UnusedB, badge: '180天內有效' },
-          { key: 'big5', name: 'BIG 5 數量卡', total: b5Total, passCost: 65000, cover: b5Cover, left: b5Left, eligible: true, unusedA: b5UnusedA, unusedB: b5UnusedB, badge: '180天內有效' },
-          { key: '24h', name: '24H 限時卡', total: 55000, passCost: 55000, cover: allSel, left: [], eligible: vbpSpan === '24h', badge: vbpSpan === '24h' ? '時間內全包' : '需壓縮在 24H 內' },
-          { key: '48h', name: '48H 限時卡', total: 85000, passCost: 85000, cover: allSel, left: [], eligible: vbpSpan === '24h' || vbpSpan === '48h', badge: (vbpSpan === '24h' || vbpSpan === '48h') ? '時間內全包' : '需壓縮在 48H 內' },
+          {
+            key: 'single', name: '全部單買', eligible: true,
+            passPrice: 0, extraPrice: singleTotal, total: singleTotal,
+            subtitle: '不買套票，現場／平台逐項購票',
+            detail: selectedList.length + ' 項原價加總',
+            unusedA: 0, unusedB: 0, extraItems: [],
+          },
+          evalBig('big3', 'BIG 3', 45000, 1, 2),
+          evalBig('big5', 'BIG 5', 65000, 2, 3),
+          {
+            key: 'h24', name: '24H 限時卡', eligible: vbpSpan === '24h',
+            passPrice: 55000, extraPrice: 0, total: 55000,
+            subtitle: '啟用後 24 小時內每點各 1 次',
+            detail: vbpSpan === '24h' ? '涵蓋全部已選景點' : '需將全部景點壓縮在 24 小時內',
+            unusedA: 0, unusedB: 0, extraItems: [],
+          },
+          {
+            key: 'h48', name: '48H 限時卡', eligible: vbpSpan === '24h' || vbpSpan === '48h',
+            passPrice: 85000, extraPrice: 0, total: 85000,
+            subtitle: '啟用後 48 小時內每點各 1 次',
+            detail: (vbpSpan === '24h' || vbpSpan === '48h') ? '涵蓋全部已選景點' : '需將全部景點集中在 48 小時內',
+            unusedA: 0, unusedB: 0, extraItems: [],
+          },
         ];
 
-        var eligibleOpts = options.filter(function (o) { return o.eligible; });
-        eligibleOpts.sort(function (a, b) { return a.total - b.total; });
-        var winner = eligibleOpts[0];
+        var eligible = options.filter(function (o) { return o.eligible; });
+        eligible.sort(function (a, b) {
+          if (a.total !== b.total) return a.total - b.total;
+          return a.key === 'single' ? 1 : -1;
+        });
 
-        return { selA: selA, selB: selB, allSel: allSel, sumAll: sumAll, options: options, winner: winner };
+        return {
+          singleTotal: singleTotal,
+          selA: selA,
+          selB: selB,
+          options: options,
+          best: eligible[0],
+        };
       }
 
+      // Render Visit Busan Pass calculator UI
       function renderVbp() {
-        var res = computeVbp();
+        var selectedList = vbpAttractions.filter(function (a) { return !!vbpSelected[a.id]; });
+        var result = evaluateVbpPlans(selectedList);
+        var best = result.best;
+        var savings = Math.max(0, result.singleTotal - best.total);
+
+        // 1. Winner Banner
         var banner = document.getElementById('vbpWinnerBanner');
-        var grid = document.getElementById('vbpCompareGrid');
-
-        // Cable car conflict warning
-        var cableWarn = (vbpSelected.has('b-songdo-std') && vbpSelected.has('b-songdo-cry'))
-          ? '<div class="mt-2 px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-300/40 text-amber-100 text-xs font-bold">⚠️ 您同時勾選了松島海上纜車「一般」與「水晶」，實際通常擇一搭乘。</div>' : '';
-
-        if (res.allSel.length === 0) {
-          banner.innerHTML = '<div class="text-sm font-bold text-white/70">尚未勾選任何景點</div><div class="text-xl font-black mt-1">請點選「一鍵套用本行程（4項）」或自行勾選下方景點開始試算！</div>';
-        } else {
-          var save = res.sumAll - res.winner.total;
-          var saveText = save > 0 ? '現省 ' + fmtKRW(save) + '（約 ' + fmtTWD(save, vbpRate) + '）' : '單買最划算';
-          var unusedNote = '';
-          if (res.winner.key === 'big3' && (res.winner.unusedA > 0 || res.winner.unusedB > 0)) {
-            unusedNote = '<div class="mt-2 text-xs font-bold text-amber-200">💡 BIG 3 還有 ' + (res.winner.unusedA ? res.winner.unusedA + ' 個紫色 A 組 ' : '') + (res.winner.unusedB ? res.winner.unusedB + ' 個藍色 B 組' : '') + '空額可多玩！</div>';
-          }
-          if (res.winner.key === 'big5' && (res.winner.unusedA > 0 || res.winner.unusedB > 0)) {
-            unusedNote = '<div class="mt-2 text-xs font-bold text-amber-200">💡 BIG 5 還有 ' + (res.winner.unusedA ? res.winner.unusedA + ' 個紫色 A 組 ' : '') + (res.winner.unusedB ? res.winner.unusedB + ' 個藍色 B 組' : '') + '空額，' + (res.winner.unusedB === 1 && !vbpSelected.has('b-tower') ? '順路去龍頭山公園上的「釜山塔」可再省 ₩12,000！' : '可再挑幾個順路景點賺回票價！') + '</div>';
-          }
-          var spanHint = (vbpSpan === '3d')
-            ? '<div class="mt-2 text-xs text-white/80">ℹ️ 目前設定為「跨 3 天以上慢慢玩」，24H / 48H 不列入自動推薦；若壓縮在 24H/48H 內玩完，也可參考下方對照卡。</div>' : '';
-          var coverNames = res.winner.cover.length ? res.winner.cover.map(function (i) { return i.name; }).join('、') : '—';
-          var leftNames = res.winner.left.length ? res.winner.left.map(function (i) { return i.name + ' (' + fmtKRW(i.curPrice) + ')'; }).join('、') : '無（全數涵蓋）';
-
+        if (!selectedList.length) {
           banner.innerHTML =
-            '<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">' +
-              '<div class="flex-1 min-w-0">' +
-                '<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-coral text-white text-xs font-extrabold mb-2">🏆 最推薦方案</div>' +
-                '<div class="text-2xl sm:text-3xl font-black">' + res.winner.name + '</div>' +
-                '<div class="text-xs sm:text-sm text-white/85 mt-1.5">Pass 兌換：' + coverNames + '</div>' +
-                '<div class="text-xs sm:text-sm text-white/75 mt-0.5">另購單票：' + leftNames + '</div>' +
-                unusedNote + spanHint + cableWarn +
+            '<div class="text-xs font-extrabold uppercase tracking-wider text-coral">請先勾選景點</div>' +
+            '<div class="text-xl sm:text-2xl font-black mt-1">在下方勾選想去的景點，立即幫您算出最划算票種</div>' +
+            '<p class="text-xs sm:text-sm text-white/80 mt-2">您也可以直接點上方「一鍵套用本行程（4項）」快速試算本次旅程！</p>';
+        } else {
+          var bonusTips = [];
+          if (best.unusedA > 0) bonusTips.push('還剩 ' + best.unusedA + ' 個 A 組空額可用');
+          if (best.unusedB > 0) {
+            bonusTips.push(!vbpSelected.busan_tower
+              ? '還剩 ' + best.unusedB + ' 個 B 組空額，可免費多加「釜山塔（現省 ₩12,000）」！'
+              : '還剩 ' + best.unusedB + ' 個 B 組空額可免費加玩！');
+          }
+          if (best.extraItems && best.extraItems.length) {
+            bonusTips.push('需另購：' + best.extraItems.map(function (x) { return x.name; }).join('、'));
+          }
+          banner.innerHTML =
+            '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div>' +
+                '<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-coral text-white text-[11px] font-black tracking-wide mb-2">最推薦方案</div>' +
+                '<div class="text-2xl sm:text-3xl font-black leading-tight">' + best.name + ' <span class="text-emerald-300 text-lg sm:text-xl font-extrabold ml-1">' + fmtKRW(best.total) + '</span> <span class="text-sm text-white/80 font-bold">（約 ' + fmtTWD(best.total, vbpRate) + '）</span></div>' +
+                '<p class="text-xs sm:text-sm text-white/85 mt-1.5">' +
+                  (best.key === 'single'
+                    ? '目前勾選項目原價合計未超過任一套票，建議直接單買最省！'
+                    : '相比全部單買 ' + fmtKRW(result.singleTotal) + '，現省 <strong class="text-emerald-300">' + fmtKRW(savings) + '（約 ' + fmtTWD(savings, vbpRate) + '）</strong>！') +
+                '</p>' +
+                (bonusTips.length ? '<div class="mt-2 inline-block px-3 py-1.5 rounded-xl bg-white/12 border border-white/20 text-xs font-semibold text-amber-200">💡 ' + bonusTips.join('｜') + '</div>' : '') +
               '</div>' +
-              '<div class="shrink-0 bg-white/10 border border-white/20 rounded-2xl p-4 text-left md:text-right min-w-[200px]">' +
-                '<div class="text-xs text-white/75 font-semibold">實際總花費</div>' +
-                '<div class="text-2xl sm:text-3xl font-black text-white">' + fmtKRW(res.winner.total) + '</div>' +
-                '<div class="text-xs text-white/80 font-bold">約 ' + fmtTWD(res.winner.total, vbpRate) + '</div>' +
-                '<div class="mt-2 pt-2 border-t border-white/15 text-xs font-extrabold ' + (save > 0 ? 'text-emerald-300' : 'text-white/80') + '">' + saveText + '</div>' +
-                '<div class="text-[11px] text-white/60">原價總計 ' + fmtKRW(res.sumAll) + '</div>' +
+              '<div class="shrink-0 bg-white/10 rounded-xl px-4 py-3 border border-white/15 text-center">' +
+                '<div class="text-[11px] text-white/75 font-semibold">已選景點</div>' +
+                '<div class="text-2xl font-black">' + selectedList.length + ' <span class="text-xs font-bold">項</span></div>' +
+                '<div class="text-[11px] text-white/85 mt-0.5">A:' + result.selA.length + ' ｜ B:' + result.selB.length + '</div>' +
               '</div>' +
             '</div>';
         }
 
-        // Compare Grid
-        var maxCost = Math.max.apply(null, res.options.map(function (o) { return o.total; }).concat([1]));
-        grid.innerHTML = '';
-        res.options.forEach(function (opt) {
-          var isWin = res.allSel.length > 0 && res.winner.key === opt.key;
-          var pct = Math.max(8, Math.round((opt.total / maxCost) * 100));
-          var barColor = isWin ? 'bg-naver' : (opt.eligible ? 'bg-ocean' : 'bg-slate-300');
-          var card = document.createElement('div');
-          card.className = 'rounded-2xl border p-3.5 transition flex flex-col justify-between ' +
-            (isWin ? 'bg-emerald-50/60 border-naver ring-2 ring-naver/30 shadow-md' : (opt.eligible ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-50 border-dashed border-slate-300 opacity-80'));
-          card.innerHTML =
-            '<div>' +
-              '<div class="flex items-center justify-between gap-1 mb-1">' +
-                '<span class="text-xs font-extrabold ' + (isWin ? 'text-naver-dark' : 'text-slate-700') + '">' + opt.name + '</span>' +
-                (isWin ? '<span class="px-1.5 py-0.5 rounded bg-naver text-white text-[10px] font-bold">最推薦</span>' : '') +
+        // 2. Five Comparison Cards
+        var cmpGrid = document.getElementById('vbpCompareGrid');
+        cmpGrid.innerHTML = result.options.map(function (opt) {
+          var isWin = selectedList.length > 0 && opt.key === best.key;
+          var diff = opt.total - result.singleTotal;
+          var diffText = opt.key === 'single'
+            ? '基準價格'
+            : (diff < 0 ? '省 ' + fmtKRW(-diff) : (diff > 0 ? '貴 ' + fmtKRW(diff) : '與單買同價'));
+          return (
+            '<div class="rounded-2xl border-2 p-3.5 transition flex flex-col justify-between gap-2 ' +
+              (isWin ? 'bg-emerald-50 border-naver shadow-md' : (opt.eligible ? 'bg-white border-slate-200' : 'bg-slate-50 border-slate-200 opacity-60')) + '">' +
+              '<div>' +
+                '<div class="flex items-center justify-between gap-1">' +
+                  '<span class="text-sm font-black ' + (isWin ? 'text-ocean' : 'text-slate-800') + '">' + opt.name + '</span>' +
+                  (isWin ? '<span class="px-2 py-0.5 rounded-full bg-naver text-white text-[10px] font-black">推薦</span>' : (!opt.eligible ? '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold">時段不符</span>' : '')) +
+                '</div>' +
+                '<div class="text-[11px] text-slate-500 mt-0.5">' + opt.subtitle + '</div>' +
               '</div>' +
-              '<div class="text-[10px] font-bold ' + (opt.eligible ? 'text-slate-500' : 'text-amber-700') + ' mb-2">' + opt.badge + '</div>' +
-              '<div class="text-lg font-black text-ocean">' + fmtKRW(opt.total) + '</div>' +
-              '<div class="text-[11px] font-semibold text-slate-500">約 ' + fmtTWD(opt.total, vbpRate) + '</div>' +
-              (opt.left.length > 0 && opt.key !== 'single' ? '<div class="text-[10px] text-coral font-semibold mt-1">含另購單票 ' + opt.left.length + ' 項</div>' : '') +
-            '</div>' +
-            '<div class="mt-3 w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ' + barColor + ' rounded-full transition-all" style="width:' + pct + '%"></div></div>';
-          grid.appendChild(card);
-        });
+              '<div class="pt-2 border-t border-slate-100">' +
+                '<div class="text-lg font-black ' + (isWin ? 'text-emerald-700' : 'text-ocean') + '">' + fmtKRW(opt.total) + '</div>' +
+                '<div class="text-[11px] font-bold text-slate-500">約 ' + fmtTWD(opt.total, vbpRate) + '</div>' +
+                '<div class="text-[11px] font-extrabold mt-1 ' + (diff < 0 ? 'text-naver-dark' : (diff > 0 ? 'text-coral' : 'text-slate-400')) + '">' + diffText + '</div>' +
+                '<div class="text-[10px] text-slate-400 mt-0.5 leading-snug">' + opt.detail + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
 
+        // 3. Selected summary bar
         document.getElementById('vbpSelectedSummary').innerHTML =
-          '目前共勾選 <span class="text-ocean">' + res.allSel.length + '</span> 項（' +
-          '<span class="text-vbpA">紫色 A 組 ' + res.selA.length + ' 項</span>・' +
-          '<span class="text-vbpB">藍色 B 組 ' + res.selB.length + ' 項</span>），' +
-          '單買原價總計 <span class="text-coral">' + fmtKRW(res.sumAll) + '</span>（約 ' + fmtTWD(res.sumAll, vbpRate) + '）';
+          '目前勾選：<span class="text-vbpA">A組 ' + result.selA.length + ' 項</span> ＋ <span class="text-vbpB">B組 ' + result.selB.length + ' 項</span> ｜ 單買原價合計 <span class="text-ocean font-black">' + fmtKRW(result.singleTotal) + '（' + fmtTWD(result.singleTotal, vbpRate) + '）</span>';
 
-        // Render Picker Grids
+        // 4. Attraction Cards (Filtered by group/trip & search)
         var q = vbpSearch.trim().toLowerCase();
-        var gridA = document.getElementById('vbpGroupAGrid');
-        var gridB = document.getElementById('vbpGroupBGrid');
-        var wrapA = document.getElementById('vbpGroupAWrap');
-        var wrapB = document.getElementById('vbpGroupBWrap');
-        gridA.innerHTML = '';
-        gridB.innerHTML = '';
-
-        var countA = 0;
-        var countB = 0;
-
-        vbpAttractions.forEach(function (item) {
-          if (vbpFilter === 'trip' && !item.tripBadge) return;
-          if (vbpFilter === 'A' && item.group !== 'A') return;
-          if (vbpFilter === 'B' && item.group !== 'B') return;
-          if (q) {
-            var hay = (item.name + ' ' + item.area + ' ' + (item.tripBadge || '') + ' ' + (item.note || '')).toLowerCase();
-            if (hay.indexOf(q) === -1) return;
-          }
-
-          var isChecked = vbpSelected.has(item.id);
-          var isA = item.group === 'A';
-          var price = getPrice(item);
-
-          var card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'text-left rounded-xl border p-3 transition flex items-start gap-2.5 w-full ' +
-            (isChecked
-              ? (isA ? 'bg-purple-50 border-vbpA ring-1 ring-vbpA/40 shadow-sm' : 'bg-sky-50 border-vbpB ring-1 ring-vbpB/40 shadow-sm')
-              : 'bg-white border-slate-200 hover:border-slate-300');
-
-          var box = document.createElement('span');
-          box.className = 'mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition text-[11px] font-black ' +
-            (isChecked
-              ? (isA ? 'bg-vbpA border-vbpA text-white' : 'bg-vbpB border-vbpB text-white')
-              : 'bg-white border-slate-300 text-transparent');
-          box.textContent = '✓';
-
-          var body = document.createElement('div');
-          body.className = 'flex-1 min-w-0';
-
-          var badges = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' +
-            (isA ? 'bg-purple-100 text-vbpA' : 'bg-sky-100 text-vbpB') + '">' + item.group + '組</span>' +
-            '<span class="text-[10px] font-semibold text-slate-400">' + item.area + '</span>';
-          if (item.tripBadge) {
-            badges += '<span class="px-1.5 py-0.5 rounded bg-coral/15 text-coral text-[10px] font-bold">' + item.tripBadge + '</span>';
-          }
-
-          var meta = '';
-          if (item.note) meta += '<div class="text-[10px] text-slate-500 mt-1">' + item.note + '</div>';
-          if (item.warn) meta += '<div class="text-[10px] font-bold text-amber-700 mt-1">⚠ ' + item.warn + '</div>';
-
-          body.innerHTML =
-            '<div class="flex flex-wrap items-center gap-1 mb-1">' + badges + '</div>' +
-            '<div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">' + item.name + '</div>' +
-            '<div class="mt-1 flex items-baseline gap-1.5">' +
-              '<span class="text-xs font-black ' + (isA ? 'text-vbpA' : 'text-vbpB') + '">' + fmtKRW(price) + '</span>' +
-              '<span class="text-[10px] font-semibold text-slate-400">約 ' + fmtTWD(price, vbpRate) + '</span>' +
-            '</div>' +
-            meta;
-
-          card.appendChild(box);
-          card.appendChild(body);
-          card.addEventListener('click', function () {
-            if (vbpSelected.has(item.id)) vbpSelected.delete(item.id);
-            else vbpSelected.add(item.id);
-            renderVbp();
+        function renderGroup(group, gridId, wrapId) {
+          var wrap = document.getElementById(wrapId);
+          var grid = document.getElementById(gridId);
+          var showWrap = vbpFilter === 'all' || vbpFilter === 'trip' || vbpFilter === group;
+          var items = vbpAttractions.filter(function (a) {
+            if (a.group !== group) return false;
+            if (vbpFilter === 'trip' && !a.trip) return false;
+            if (q && (a.name + ' ' + a.area + ' ' + (a.note || '')).toLowerCase().indexOf(q) === -1) return false;
+            return true;
           });
-
-          if (isA) { gridA.appendChild(card); countA++; }
-          else { gridB.appendChild(card); countB++; }
-        });
-
-        wrapA.classList.toggle('hidden', vbpFilter === 'B' || countA === 0);
-        wrapB.classList.toggle('hidden', vbpFilter === 'A' || countB === 0);
+          wrap.classList.toggle('hidden', !showWrap || items.length === 0);
+          grid.innerHTML = '';
+          items.forEach(function (attr) {
+            var checked = !!vbpSelected[attr.id];
+            var price = getAttrPrice(attr);
+            var isA = attr.group === 'A';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'text-left rounded-xl border-2 p-3 transition flex items-start gap-2.5 ' +
+              (checked
+                ? (isA ? 'bg-purple-50 border-vbpA shadow-sm' : 'bg-sky-50 border-vbpB shadow-sm')
+                : 'bg-white border-slate-200 hover:border-slate-300');
+            btn.innerHTML =
+              '<span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 text-[11px] font-black ' +
+                (checked ? (isA ? 'bg-vbpA border-vbpA text-white' : 'bg-vbpB border-vbpB text-white') : 'border-slate-300 bg-white') + '">' +
+                (checked ? '✓' : '') +
+              '</span>' +
+              '<span class="flex-1 min-w-0">' +
+                '<span class="flex flex-wrap items-center justify-between gap-1">' +
+                  '<span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">' + attr.name + '</span>' +
+                  '<span class="text-xs font-black ' + (isA ? 'text-vbpA' : 'text-vbpB') + '">' + fmtKRW(price) + '</span>' +
+                '</span>' +
+                '<span class="flex flex-wrap items-center gap-1.5 mt-1">' +
+                  '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">' + attr.area + '</span>' +
+                  (attr.trip ? '<span class="px-1.5 py-0.5 rounded bg-coral/15 text-coral text-[10px] font-bold">本行程</span>' : '') +
+                  '<span class="text-[10px] text-slate-400">' + (attr.note || '') + '</span>' +
+                '</span>' +
+              '</span>';
+            btn.addEventListener('click', function () {
+              vbpSelected[attr.id] = !vbpSelected[attr.id];
+              renderVbp();
+            });
+            grid.appendChild(btn);
+          });
+        }
+        renderGroup('A', 'vbpGroupAGrid', 'vbpGroupAWrap');
+        renderGroup('B', 'vbpGroupBGrid', 'vbpGroupBWrap');
       }
 
-      // Visit Busan Pass Controls
-      var vbpPresets = {
-        trip4: { ids: ['a-luge', 'a-spaland', 'b-beach', 'b-arte'], label: '已套用本行程 4 項景點' },
-        trip5: { ids: ['a-luge', 'a-spaland', 'b-beach', 'b-arte', 'b-tower'], label: '已套用本行程＋釜山塔 5 項' },
-        heavy: { ids: ['a-lotte', 'a-luge', 'a-xthesky', 'a-spaland', 'b-beach', 'b-arte', 'b-songdo-cry', 'b-tower'], label: '已套用爆玩範例 8 項' },
-        clear: { ids: [], label: '已清空所選景點' },
-      };
+      // Wire VBP preset buttons
       document.querySelectorAll('.vbp-preset').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var p = vbpPresets[btn.getAttribute('data-preset')];
-          if (!p) return;
-          vbpSelected = new Set(p.ids);
+          var preset = btn.getAttribute('data-preset');
+          if (preset === 'trip4') vbpSelected = { luge: true, spaland: true, arte: true, beach_train: true };
+          else if (preset === 'trip5') vbpSelected = { luge: true, spaland: true, arte: true, beach_train: true, busan_tower: true };
+          else if (preset === 'heavy') vbpSelected = { lotte_world: true, luge: true, xthesky: true, spaland: true, beach_train: true, songdo_cable: true };
+          else vbpSelected = {};
           renderVbp();
-          showToast(p.label);
         });
       });
 
+      // Wire VBP time span selector
       document.querySelectorAll('.vbp-span').forEach(function (btn) {
         btn.addEventListener('click', function () {
           vbpSpan = btn.getAttribute('data-span');
           document.querySelectorAll('.vbp-span').forEach(function (b) {
-            var active = b.getAttribute('data-span') === vbpSpan;
+            var act = b.getAttribute('data-span') === vbpSpan;
             b.className = 'vbp-span px-3.5 py-2 rounded-xl text-xs font-bold border transition ' +
-              (active ? 'border-ocean bg-ocean text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-ocean/40');
+              (act ? 'border-ocean bg-ocean text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-ocean/40');
           });
           renderVbp();
         });
       });
 
+      // Wire exchange rate & Arte Museum holiday/weekday toggle
       document.getElementById('vbpRateInput').addEventListener('input', function (e) {
         var val = parseFloat(e.target.value);
-        if (!isNaN(val) && val >= 0.01 && val <= 0.05) {
+        if (!isNaN(val) && val > 0) {
           vbpRate = val;
           renderVbp();
+          if (activeRouteResult) renderRouteResultPanel();
         }
       });
 
@@ -1341,22 +1632,22 @@
         vbpArteHoliday = !vbpArteHoliday;
         e.currentTarget.textContent = vbpArteHoliday ? '假日 ₩25,000' : '平日 ₩22,000';
         e.currentTarget.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition ' +
-          (vbpArteHoliday ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-sky-100 text-sky-800 hover:bg-sky-200');
+          (vbpArteHoliday ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200');
         renderVbp();
       });
 
+      // Wire VBP filter pills & search input
       document.querySelectorAll('.vbp-filter').forEach(function (btn) {
         btn.addEventListener('click', function () {
           vbpFilter = btn.getAttribute('data-vbp-filter');
           document.querySelectorAll('.vbp-filter').forEach(function (b) {
             var f = b.getAttribute('data-vbp-filter');
-            var active = f === vbpFilter;
-            var base = 'vbp-filter px-3 py-1.5 rounded-full text-xs font-bold transition ';
-            if (active) b.className = base + 'bg-ocean text-white';
-            else if (f === 'trip') b.className = base + 'bg-coral/15 text-coral hover:bg-coral/25';
-            else if (f === 'A') b.className = base + 'bg-purple-100 text-vbpA hover:bg-purple-200';
-            else if (f === 'B') b.className = base + 'bg-sky-100 text-vbpB hover:bg-sky-200';
-            else b.className = base + 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+            var act = f === vbpFilter;
+            if (act) b.className = 'vbp-filter px-3 py-1.5 rounded-full text-xs font-bold bg-ocean text-white transition';
+            else if (f === 'trip') b.className = 'vbp-filter px-3 py-1.5 rounded-full text-xs font-bold bg-coral/15 text-coral hover:bg-coral/25 transition';
+            else if (f === 'A') b.className = 'vbp-filter px-3 py-1.5 rounded-full text-xs font-bold bg-purple-100 text-vbpA hover:bg-purple-200 transition';
+            else if (f === 'B') b.className = 'vbp-filter px-3 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-vbpB hover:bg-sky-200 transition';
+            else b.className = 'vbp-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
           });
           renderVbp();
         });
@@ -1367,54 +1658,9 @@
         renderVbp();
       });
 
-      // Hero Copy Summary & Share Buttons
-      function buildItinerarySummaryText() {
-        var lines = [
-          '釜山三日輕旅行 2026（2026.12.04 五 – 12.06 日）',
-          '去程：7C6164 | 12/04 02:50 桃園 T1 → 06:10 釜山國際航廈',
-          '回程：7C6163 | 12/06 22:00 釜山國際航廈 → 23:50 桃園 T1',
-          '',
-          '【行前重點】',
-          '- 韓國電子入境卡：https://e-arrivalcard.go.kr',
-          '- 膠囊列車需另購單程票（不包含在 Visit Busan Pass 內）',
-        ];
-        itineraryDays.forEach(function (day) {
-          lines.push('', '【' + day.label + '｜' + day.date + '】' + day.theme);
-          day.stops.forEach(function (stop) {
-            lines.push(stop.num + '. ' + stop.title);
-            if (stop.address) lines.push('   地址：' + stop.address);
-            if (stop.links && stop.links.length) {
-              stop.links.forEach(function (lnk) {
-                lines.push('   - ' + lnk.label + '：' + lnk.url);
-              });
-            }
-          });
-        });
-        return lines.join('\n');
-      }
-
-      document.getElementById('btnCopySummary').addEventListener('click', function () {
-        copyText(buildItinerarySummaryText(), '已複製完整行程文字！');
-      });
-
-      document.getElementById('btnShare').addEventListener('click', function () {
-        var shareUrl = /^https?:/.test(window.location.href) ? window.location.href : '';
-        if (navigator.share) {
-          var payload = { title: '釜山三日輕旅行 2026', text: '2026.12.04 – 12.06 釜山三日輕旅行手冊（含 Naver Map 與全區地鐵圖）' };
-          if (shareUrl) payload.url = shareUrl;
-          navigator.share(payload).catch(function (err) {
-            if (!err || err.name !== 'AbortError') {
-              copyText(shareUrl || buildItinerarySummaryText(), shareUrl ? '已複製分享網址！' : '已複製行程文字！');
-            }
-          });
-        } else {
-          copyText(shareUrl || buildItinerarySummaryText(), shareUrl ? '已複製分享網址！' : '已複製行程文字！');
-        }
-      });
-
-      /* ---------- 6. FULL BUSAN SUBWAY MAP (ALL 6 LINES, TRUE VECTOR VIEWBOX ZOOM 100%~1000%) ---------- */
+      /* ---------- 6. FULL BUSAN SUBWAY MAP (ALL 6 LINES + DONGHAE INTEGRATED + ROUTE PLANNER) ---------- */
       var MAP_W = 2400;
-      var MAP_H = 1650;
+      var MAP_H = 1680;
       var LINE_COLORS = { '1': '#ea6336', '2': '#39b54a', '3': '#d9a416', '4': '#3b69b8', 'D': '#009fe3', 'G': '#7d3f98' };
       var LINE_NAMES = { '1': '1號線', '2': '2號線', '3': '3號線', '4': '4號線', 'D': '東海線', 'G': '金海輕軌' };
 
@@ -1431,134 +1677,601 @@
         '札嘎其': { desc: 'Day 3 逛南浦商圈、國際市場、BIFF 廣場、Olive Young 與紅油短炸醬麵。', links: [{ label: '國際市場甜點', url: 'https://naver.me/5Q37Gov0' }, { label: '紅油短', url: 'https://naver.me/5ssTlOWt' }] },
       };
 
-      function lerpPts(list, x1, y1, x2, y2, line, opts) {
+      // Station Registry & Graph Edges (Authentic Hanchao-style octilinear Busan map)
+      var allNodes = [];
+      var stationById = {};
+      var graphAdj = {}; // id -> [{ to, line, km, min }]
+      var linePolylines = [];
+
+      function slugifyId(line, name, customId) {
+        if (customId) return customId;
+        var map = {
+          '多大浦海水浴場': 'dadaepo_beach', '多大浦港': 'dadaepo_harbor', '納開': 'natgae', '新長林': 'sinjangnim',
+          '長林': 'jangnim', '東楣': 'dongmae', '新平': 'sinpyeong', '下端': 'hadan', '堂里': 'dangni',
+          '沙下': 'saha', '槐亭': 'goejeong', '大峙': 'daeti', '西大新': 'seodaesin', '東大新': 'dongdaesin',
+          '土城': 'toseong', '札嘎其': 'jagalchi', '南浦': 'nampo', '中央': 'jungang', '釜山站': 'busan_st',
+          '草梁': 'choryang', '釜山鎮': 'busanjin', '佐川': 'jwacheon', '凡一': 'beomil', '凡內谷': 'beomnaegol',
+          '西面': 'seomyeon', '釜田': 'bujeon', '楊亭': 'yangjeong', '市廳': 'cityhall', '蓮山': 'yeonsan',
+          '教育大學': 'gyodae', '東萊': 'dongnae', '明倫': 'myeongnyun', '溫泉場': 'oncheonjang',
+          '釜山大學': 'pnu', '長箭': 'jangjeon', '久瑞': 'guseo', '斗實': 'dusil', '南山': 'namsan',
+          '梵魚寺': 'beomeosa', '老圃': 'nopo',
+          '梁山': 'yangsan', '南梁山': 'namyangsan', '釜山大學梁山校區': 'pnu_yangsan', '甑山': 'jeungsan',
+          '湖浦': 'hopo', '金谷': 'geumgok', '東院': 'dongwon', '栗里': 'yulli', '華明': 'hwamyeong',
+          '水亭': 'sujeong', '德川': 'deokcheon', '龜明': 'gumyeong', '龜南': 'gunam', '毛羅': 'mora',
+          '毛德': 'modeok', '德浦': 'deokpo', '沙上': 'sasang', '甘田': 'gamjeon', '周禮': 'jurye',
+          '冷井': 'naengjeong', '開琴': 'gaegeum', '東義大學': 'deu', '伽倻': 'gaya', '釜岩': 'buam',
+          '田浦': 'jeonpo', '國際金融中心·釜山銀行': 'bifc', '門峴': 'munhyeon', '支架谷': 'jigegol',
+          '池谷': 'motgol', '大淵': 'daeyeon', '慶星大學·釜慶大學': 'ks_pknu', '南川': 'namcheon',
+          '金蓮山': 'geumnyeonsan', '廣安': 'gwangan', '水營': 'suyeong', '民樂': 'millak',
+          'Centum City': 'centumcity', 'BEXCO': 'bexco', '冬柏': 'dongbaek', '海雲臺': 'haeundae',
+          '中洞': 'jungdong', '萇山': 'jangsan',
+          '大渚': 'daejeo', '體育公園': 'sportspark', '江西區廳': 'gangseo', '龜浦': 'gupo',
+          '淑嶝': 'sukdeung', '南山亭': 'namsanjeong', '萬德': 'mandeok', '美南': 'minam',
+          '社稷': 'sajik', '綜合運動場': 'stadium', '巨堤': 'geoje', '水滿谷': 'mulmangol',
+          '盃山': 'baesan', '望美': 'mangmi',
+          '壽安': 'suan', '樂民': 'nakmin', '忠烈祠': 'chungnyeolsa', '鳴藏': 'myeongjang',
+          '書洞': 'seodong', '錦絲': 'geumsa', '盤如農產品市場': 'banyeo', '石坮': 'seokdae',
+          '靈山大學': 'ysu', '上盤松': 'sangbansong', '古村': 'gochon', '安平': 'anpyeong',
+          '釜田(東海)': 'bujeon_d', '巨堤迎日': 'geoje_haemaji', '東萊(東海)': 'dongnae_d',
+          '安樂': 'allak', '釜山圓洞': 'wondong_d', '栽松': 'jaesong_d', 'Centum(東海)': 'centum_d',
+          '新海雲臺': 'sinhaeundae', '松亭': 'songjeong', '東釜山旅遊區(奧西利亞)': 'osiria',
+          '機張': 'gijang', '日光': 'ilgwang', '佐川(東海)': 'jwacheon_d', '月內': 'wollae',
+          '西生': 'seosaeng', '南倉': 'namchang', '望陽': 'mangyang', '德下': 'deokha',
+          '開雲浦': 'gaeunpo', '太和江': 'taehwagang',
+          '掛法Renecite': 'gwaebeop', '西釜山流通地區': 'seobusan', '機場': 'airport',
+          '德斗': 'deokdu', '登龜': 'deunggu', '平江': 'pyeonggang', '大沙': 'daesa',
+          '佛岩': 'buram', '池內': 'jinae', '金海大學': 'gimhae_univ', '仁濟大學': 'inje_univ',
+          '金海市廳': 'gimhae_city', '府院': 'buwon', '鳳凰': 'bonghwang', '首露王陵': 'suro',
+          '博物館': 'museum_g', '蓮池公園': 'yeonji', '長神大學': 'jangsin', '加耶大學': 'kaya',
+        };
+        return map[name] || (line + '_' + name);
+      }
+
+      function addNode(obj) {
+        var id = obj.id || slugifyId(obj.line, obj.name);
+        if (stationById[id]) return stationById[id];
+        var node = {
+          id: id,
+          name: obj.name,
+          code: obj.code || '',
+          line: obj.line,
+          lines: obj.lines || [obj.line],
+          x: Math.round(obj.x),
+          y: Math.round(obj.y),
+          transfer: !!obj.transfer || (obj.lines && obj.lines.length > 1),
+          trip: !!tripDetails[obj.name],
+          dx: obj.dx !== undefined ? obj.dx : 0,
+          dy: obj.dy !== undefined ? obj.dy : -18,
+          anchor: obj.anchor || 'middle',
+          rot: obj.rot || 0,
+        };
+        stationById[id] = node;
+        graphAdj[id] = [];
+        allNodes.push(node);
+        return node;
+      }
+
+      function lerpNodes(list, x1, y1, x2, y2, line, opts) {
         var n = list.length;
         return list.map(function (s, i) {
           var t = n === 1 ? 0 : i / (n - 1);
-          return {
+          var isAlt = opts && opts.altDy;
+          var dy = isAlt ? (i % 2 === 0 ? opts.altDy[0] : opts.altDy[1]) : ((opts && opts.dy !== undefined) ? opts.dy : -18);
+          return addNode({
             name: s[0], code: s[1] || '', line: line,
-            x: Math.round(x1 + (x2 - x1) * t), y: Math.round(y1 + (y2 - y1) * t),
-            transfer: !!s[2], trip: !!tripDetails[s[0]],
-            dx: (opts && opts.dx) || 0, dy: (opts && opts.dy) || -18,
+            x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t,
+            dx: (opts && opts.dx) || 0, dy: dy,
             anchor: (opts && opts.anchor) || 'middle', rot: (opts && opts.rot) || 0,
-            skip: !!s[3],
-          };
+          });
         });
       }
 
-      var allNodes = [];
-      var linePolylines = [];
+      function connectChain(ids, line, kmPerEdge, minPerEdge) {
+        for (var i = 0; i < ids.length - 1; i++) {
+          var a = ids[i], b = ids[i + 1];
+          if (!stationById[a] || !stationById[b]) continue;
+          graphAdj[a].push({ to: b, line: line, km: kmPerEdge, min: minPerEdge });
+          graphAdj[b].push({ to: a, line: line, km: kmPerEdge, min: minPerEdge });
+        }
+      }
 
-      // Tightly cropped 2400 x 1650 master coordinates so tracks fill the frame
-      // Line 1 (Orange #ea6336)
-      var l1a = lerpPts([
-        ['多大浦海水浴場','095'], ['多大浦港','096'], ['納開','097'], ['新長林','098'],
-        ['長林','099'], ['東楣','100'], ['新平','101'], ['下端','102'], ['堂里','103'],
-        ['沙下','104'], ['槐亭','105'], ['大峙','106'], ['西大新','107'], ['東大新','108'],
-        ['土城','109'], ['札嘎其','110'], ['南浦','111'], ['中央','112'], ['釜山站','113'],
-      ], 140, 1230, 1180, 1230, '1', { dy: 24, rot: 35, anchor: 'start' });
-      var l1b = lerpPts([
-        ['草梁','114'], ['釜山鎮','115'], ['佐川','116'], ['凡一','117'], ['凡內谷','118'],
-        ['西面','119',1,1], ['釜田','120',1], ['楊亭','121'], ['市廳','122'],
-        ['蓮山','123',1,1], ['教育大學','124',1], ['東萊','125',1,1],
-      ], 1235, 1180, 1490, 560, '1', { dx: 18, dy: 6, anchor: 'start' });
-      var l1c = lerpPts([
-        ['明倫','126'], ['溫泉場','127'], ['釜山大學','128'], ['長箭','129'],
-        ['久瑞','130'], ['斗實','131'], ['南山','132'], ['梵魚寺','133'], ['老圃','134'],
-      ], 1490, 480, 1490, 95, '1', { dx: 18, dy: 6, anchor: 'start' });
-      linePolylines.push({ line: '1', pts: '140,1230 1180,1230 1235,1180 1325,940 1490,560 1490,95' });
-      allNodes = allNodes.concat(l1a, l1b, l1c);
+      // 11 REAL SHARED TRANSFER HUBS (Exact octilinear coordinates matching Hanchao layout)
+      addNode({ id: 'daejeo', name: '大渚', code: '317/輕軌', line: '3', lines: ['3', 'G'], x: 295, y: 650, dx: -18, dy: 6, anchor: 'end' });
+      addNode({ id: 'deokcheon', name: '德川', code: '233/313', line: '2', lines: ['2', '3'], x: 650, y: 650, dx: -18, dy: -14, anchor: 'end' });
+      addNode({ id: 'sasang', name: '沙上', code: '227/輕軌', line: '2', lines: ['2', 'G'], x: 650, y: 1070, dx: 0, dy: 34, anchor: 'middle' });
+      addNode({ id: 'seomyeon', name: '西面', code: '119/219', line: '1', lines: ['1', '2'], x: 1030, y: 1070, dx: 20, dy: 8, anchor: 'start' });
+      addNode({ id: 'minam', name: '美南', code: '309/401', line: '3', lines: ['3', '4'], x: 1090, y: 650, dx: 0, dy: -20, anchor: 'middle' });
+      addNode({ id: 'geoje', name: '巨堤', code: '306/東海', line: '3', lines: ['3', 'D'], x: 1210, y: 770, dx: -18, dy: -10, anchor: 'end' });
+      addNode({ id: 'yeonsan', name: '蓮山', code: '123/305', line: '1', lines: ['1', '3'], x: 1270, y: 830, dx: 18, dy: 12, anchor: 'start' });
+      addNode({ id: 'gyodae', name: '教育大學', code: '124/東海', line: '1', lines: ['1', 'D'], x: 1370, y: 730, dx: -16, dy: -18, anchor: 'end' });
+      addNode({ id: 'dongnae', name: '東萊', code: '125/402', line: '1', lines: ['1', '4'], x: 1450, y: 650, dx: -14, dy: -20, anchor: 'end' });
+      addNode({ id: 'suyeong', name: '水營', code: '208/301', line: '2', lines: ['2', '3'], x: 1650, y: 1210, dx: 0, dy: 34, anchor: 'middle' });
+      addNode({ id: 'bexco', name: 'BEXCO', code: '205/東海', line: '2', lines: ['2', 'D'], x: 1880, y: 1095, dx: 0, dy: 34, anchor: 'middle' });
 
-      // Shared transfer hub anchors
-      var seomyeonNode = { name: '西面', code: '119/219', line: '1', lines: ['1','2'], x: 1235, y: 940, transfer: true, trip: false, dx: -18, dy: -18, anchor: 'end' };
-      var sasangNode = { name: '沙上', code: '227/輕軌', line: '2', lines: ['2','G'], x: 670, y: 940, transfer: true, trip: true, dx: 0, dy: 34, anchor: 'middle' };
-      var yeonsanNode = { name: '蓮山', code: '123/305', line: '1', lines: ['1','3'], x: 1415, y: 690, transfer: true, trip: true, dx: -20, dy: -14, anchor: 'end' };
-      var suyeongNode = { name: '水營', code: '208/301', line: '2', lines: ['2','3'], x: 1785, y: 940, transfer: true, trip: false, dx: 0, dy: 34, anchor: 'middle' };
-      var dongnaeNode = { name: '東萊', code: '125/402', line: '1', lines: ['1','4'], x: 1490, y: 560, transfer: true, trip: false, dx: -20, dy: -14, anchor: 'end' };
-      var deokcheonNode = { name: '德川', code: '233/313', line: '2', lines: ['2','3'], x: 670, y: 560, transfer: true, trip: false, dx: -20, dy: -14, anchor: 'end' };
-      var minamNode = { name: '美南', code: '309/401', line: '3', lines: ['3','4'], x: 1185, y: 560, transfer: true, trip: false, dx: -18, dy: -16, anchor: 'end' };
-      var daejeoNode = { name: '大渚', code: '317/輕軌', line: '3', lines: ['3','G'], x: 320, y: 760, transfer: true, trip: false, dx: -18, dy: -14, anchor: 'end' };
-      allNodes.push(seomyeonNode, sasangNode, yeonsanNode, suyeongNode, dongnaeNode, deokcheonNode, minamNode, daejeoNode);
+      // LINE 1 (Orange #ea6336)
+      lerpNodes([['多大浦海水浴場','095'],['多大浦港','096'],['納開','097'],['新長林','098'],['長林','099'],['東楣','100'],['新平','101']], 735, 1565, 215, 1565, '1', { altDy: [26, -16] });
+      lerpNodes([['下端','102'],['堂里','103'],['沙下','104'],['槐亭','105']], 140, 1520, 140, 1370, '1', { dx: -16, dy: 6, anchor: 'end' });
+      lerpNodes([['大峙','106'],['西大新','107'],['東大新','108'],['土城','109'],['札嘎其','110'],['南浦','111'],['中央','112'],['釜山站','113'],['草梁','114']], 185, 1320, 780, 1320, '1', { altDy: [-18, 26] });
+      lerpNodes([['釜山鎮','115'],['佐川','116'],['凡一','117'],['凡內谷','118']], 830, 1270, 980, 1120, '1', { dx: 16, dy: 6, anchor: 'start' });
+      lerpNodes([['釜田','120'],['楊亭','121'],['市廳','122']], 1090, 1010, 1210, 890, '1', { dx: 16, dy: 6, anchor: 'start' });
+      lerpNodes([['明倫','126'],['溫泉場','127'],['釜山大學','128'],['長箭','129'],['久瑞','130'],['斗實','131'],['南山','132'],['梵魚寺','133'],['老圃','134']], 1495, 605, 1850, 250, '1', { dx: -16, dy: -6, anchor: 'end' });
+      linePolylines.push({ line: '1', pts: '735,1565 140,1565 140,1340 160,1320 780,1320 1030,1070 1450,650 1850,250' });
+      connectChain([
+        'dadaepo_beach','dadaepo_harbor','natgae','sinjangnim','jangnim','dongmae','sinpyeong',
+        'hadan','dangni','saha','goejeong','daeti','seodaesin','dongdaesin','toseong',
+        'jagalchi','nampo','jungang','busan_st','choryang','busanjin','jwacheon','beomil',
+        'beomnaegol','seomyeon','bujeon','yangjeong','cityhall','yeonsan','gyodae','dongnae',
+        'myeongnyun','oncheonjang','pnu','jangjeon','guseo','dusil','namsan','beomeosa','nopo',
+      ], '1', 0.99, 1.55);
 
-      // Line 2 (Green #39b54a)
-      var l2top = lerpPts([
-        ['梁山','243'], ['南梁山','242'], ['釜山大學梁山校區','241'], ['甑山','240'], ['湖浦','239'],
-        ['金谷','238'], ['東院','237'], ['栗里','236'], ['華明','235'], ['水亭','234'],
-      ], 670, 95, 670, 505, '2', { dx: -18, dy: 6, anchor: 'end' });
-      var l2midV = lerpPts([
-        ['龜明','232'], ['龜南','231'], ['毛羅','230'], ['毛德','229'], ['德浦','228'],
-      ], 670, 625, 670, 880, '2', { dx: -18, dy: 6, anchor: 'end' });
-      var l2west = lerpPts([
-        ['甘田','226'], ['周禮','225'], ['冷井','224'], ['開琴','223'],
-        ['東義大學','222'], ['伽倻','221'], ['釜岩','220'],
-      ], 745, 940, 1165, 940, '2', { dy: -20, rot: -35, anchor: 'start' });
-      var l2south = lerpPts([
-        ['田浦','218'], ['國際金融中心·釜山銀行','217'], ['門峴','216'], ['支架谷','215'],
-        ['池谷','214'], ['大淵','213'], ['慶星大學·釜慶大學','212'], ['南川','211'],
-        ['金蓮山','210'], ['廣安','209'],
-      ], 1300, 1025, 1720, 1025, '2', { dy: 24, rot: 35, anchor: 'start' });
-      var l2east = lerpPts([
-        ['民樂','207'], ['Centum City','206'], ['BEXCO','205',1], ['冬柏','204'],
-        ['海雲臺','203'], ['中洞','202'], ['萇山','201'],
-      ], 1855, 940, 2265, 940, '2', { dy: -20, rot: -35, anchor: 'start' });
-      linePolylines.push({ line: '2', pts: '670,95 670,940 1235,940 1300,1025 1720,1025 1785,940 2265,940' });
-      allNodes = allNodes.concat(l2top, l2midV, l2west, l2south, l2east);
+      // LINE 2 (Green #39b54a)
+      lerpNodes([['湖浦','239'],['甑山','240'],['釜山大學梁山校區','241'],['南梁山','242'],['梁山','243']], 650, 290, 1030, 290, '2', { altDy: [-18, 26] });
+      lerpNodes([['金谷','238'],['東院','237'],['栗里','236'],['華明','235'],['水亭','234']], 650, 350, 650, 590, '2', { dx: -16, dy: 6, anchor: 'end' });
+      lerpNodes([['龜明','232'],['龜南','231'],['毛羅','230'],['毛德','229'],['德浦','228']], 650, 720, 650, 1000, '2', { dx: -16, dy: 6, anchor: 'end' });
+      lerpNodes([['甘田','226'],['周禮','225'],['冷井','224'],['開琴','223'],['東義大學','222'],['伽倻','221'],['釜岩','220']], 698, 1070, 983, 1070, '2', { altDy: [-18, 26] });
+      lerpNodes([['田浦','218'],['國際金融中心·釜山銀行','217'],['門峴','216'],['支架谷','215'],['池谷','214'],['大淵','213']], 1082, 1122, 1340, 1380, '2', { dx: 16, dy: 2, anchor: 'start' });
+      lerpNodes([['慶星大學·釜慶大學','212'],['南川','211']], 1410, 1380, 1480, 1380, '2', { dy: 28 });
+      lerpNodes([['金蓮山','210'],['廣安','209']], 1537, 1323, 1593, 1267, '2', { dx: 16, dy: 10, anchor: 'start' });
+      lerpNodes([['民樂','207'],['Centum City','206']], 1707, 1153, 1765, 1095, '2', { dx: -14, dy: -12, anchor: 'end' });
+      lerpNodes([['冬柏','204'],['海雲臺','203'],['中洞','202'],['萇山','201']], 1955, 1095, 2180, 1095, '2', { dy: 28 });
+      linePolylines.push({ line: '2', pts: '1030,290 650,290 650,1070 1030,1070 1340,1380 1480,1380 1650,1210 1765,1095 2180,1095' });
+      connectChain([
+        'yangsan','namyangsan','pnu_yangsan','jeungsan','hopo','geumgok','dongwon','yulli',
+        'hwamyeong','sujeong','deokcheon','gumyeong','gunam','mora','modeok','deokpo',
+        'sasang','gamjeon','jurye','naengjeong','gaegeum','deu','gaya','buam','seomyeon',
+        'jeonpo','bifc','munhyeon','jigegol','motgol','daeyeon','ks_pknu','namcheon',
+        'geumnyeonsan','gwangan','suyeong','millak','centumcity','bexco','dongbaek',
+        'haeundae','jungdong','jangsan',
+      ], '2', 0.98, 1.98);
 
-      // Line 3 (Gold #d9a416)
-      var l3w = lerpPts([
-        ['體育公園','316'], ['江西區廳','315'], ['龜浦','314'],
-      ], 405, 710, 600, 600, '3', { dy: -16, anchor: 'middle' });
-      var l3m = lerpPts([
-        ['淑嶝','312'], ['南山亭','311'], ['萬德','310'],
-      ], 785, 560, 1065, 560, '3', { dy: -18, anchor: 'middle' });
-      var l3e = lerpPts([
-        ['社稷','308'], ['綜合運動場','307'], ['巨堤','306',1],
-      ], 1245, 600, 1360, 660, '3', { dx: 14, dy: -10, anchor: 'start' });
-      var l3se = lerpPts([
-        ['水滿谷','304'], ['盃山','303'], ['望美','302'],
-      ], 1510, 755, 1705, 885, '3', { dx: 16, dy: -8, anchor: 'start' });
-      linePolylines.push({ line: '3', pts: '320,760 670,560 1185,560 1415,690 1785,940' });
-      allNodes = allNodes.concat(l3w, l3m, l3e, l3se);
+      // LINE 3 (Gold #d9a416)
+      lerpNodes([['體育公園','316'],['江西區廳','315'],['龜浦','314']], 385, 650, 565, 650, '3', { altDy: [26, -16] });
+      lerpNodes([['淑嶝','312'],['南山亭','311'],['萬德','310']], 760, 650, 980, 650, '3', { dy: 26 });
+      lerpNodes([['社稷','308'],['綜合運動場','307']], 1130, 690, 1170, 730, '3', { dx: -16, dy: 12, anchor: 'end' });
+      lerpNodes([['水滿谷','304'],['盃山','303'],['望美','302']], 1365, 925, 1555, 1115, '3', { dx: 16, dy: -6, anchor: 'start' });
+      linePolylines.push({ line: '3', pts: '295,650 1090,650 1650,1210' });
+      connectChain([
+        'daejeo','sportspark','gangseo','gupo','deokcheon','sukdeung','namsanjeong','mandeok',
+        'minam','sajik','stadium','geoje','yeonsan','mulmangol','baesan','mangmi','suyeong',
+      ], '3', 0.95, 1.9);
 
-      // Line 4 (Blue #3b69b8)
-      var l4 = lerpPts([
-        ['壽安','403'], ['樂民','404'], ['忠烈祠','405'], ['鳴藏','406'], ['書洞','407'],
-        ['錦絲','408'], ['盤如農產品市場','409'], ['石坮','410'], ['靈山大學','411'],
-        ['上盤松','412'], ['古村','413'], ['安平','414'],
-      ], 1580, 560, 2260, 320, '4', { dy: -18, rot: -30, anchor: 'start' });
-      linePolylines.push({ line: '4', pts: '1185,560 1490,560 1580,560 2260,320' });
-      allNodes = allNodes.concat(l4);
+      // LINE 4 (Blue #3b69b8)
+      lerpNodes([['壽安','403'],['樂民','404'],['忠烈祠','405'],['鳴藏','406'],['書洞','407'],['錦絲','408']], 1515, 650, 1815, 650, '4', { dy: -18 });
+      lerpNodes([['盤如農產品市場','409'],['石坮','410'],['靈山大學','411']], 1855, 690, 1935, 770, '4', { dx: 16, dy: -6, anchor: 'start' });
+      lerpNodes([['上盤松','412'],['古村','413'],['安平','414']], 2005, 770, 2125, 770, '4', { dy: -18 });
+      linePolylines.push({ line: '4', pts: '1090,650 1815,650 1935,770 2125,770' });
+      connectChain([
+        'minam','dongnae','suan','nakmin','chungnyeolsa','myeongjang','seodong','geumsa',
+        'banyeo','seokdae','ysu','sangbansong','gochon','anpyeong',
+      ], '4', 0.9, 1.9);
 
-      // Donghae Line (Sky Blue #009fe3)
-      var lD = lerpPts([
-        ['釜田(東海)','',1], ['巨堤迎日',''], ['巨堤(東海)','',1], ['釜山教育大學','',1],
-        ['東萊(東海)',''], ['安樂',''], ['釜山圓洞',''], ['栽松(重新發送)',''], ['Centum(東海)',''],
-        ['BEXCO(東海)','',1], ['新海雲臺',''], ['松亭',''], ['東釜山旅遊區(奧西利亞)',''], ['機張',''],
-        ['日光',''], ['佐川(東海)',''], ['月內',''], ['西生',''], ['南倉',''],
-        ['望陽',''], ['德下',''], ['開雲浦',''], ['太和江',''],
-      ], 140, 1465, 2280, 1465, 'D', { dy: 24, rot: 35, anchor: 'start' });
-      linePolylines.push({ line: 'D', pts: '140,1465 2280,1465' });
-      allNodes = allNodes.concat(lD);
+      // DONGHAE LINE (Sky Blue #009fe3 — Properly connected at 巨堤・教育大學・BEXCO!)
+      lerpNodes([['釜田(東海)',''],['巨堤迎日','']], 1005, 975, 1107, 873, 'D', { dx: -16, dy: -6, anchor: 'end' });
+      lerpNodes([['東萊(東海)',''],['安樂','']], 1445, 730, 1515, 730, 'D', { dy: 24 });
+      lerpNodes([['釜山圓洞',''],['栽松',''],['Centum(東海)','']], 1606, 821, 1789, 1004, 'D', { dx: 16, dy: -6, anchor: 'start' });
+      addNode({ name: '新海雲臺', code: '', line: 'D', x: 1985, y: 990, dx: -12, dy: -18, anchor: 'end' });
+      lerpNodes([['松亭',''],['東釜山旅遊區(奧西利亞)','']], 2065, 990, 2140, 990, 'D', { altDy: [-18, 28] });
+      addNode({ name: '機張', code: '', line: 'D', x: 2215, y: 990, dx: 18, dy: 6, anchor: 'start' });
+      lerpNodes([['日光',''],['佐川(東海)',''],['月內',''],['西生',''],['南倉',''],['望陽',''],['德下',''],['開雲浦','']], 2215, 890, 2215, 190, 'D', { dx: 18, dy: 6, anchor: 'start' });
+      addNode({ name: '太和江', code: '', line: 'D', x: 2215, y: 110, dx: 18, dy: 6, anchor: 'start' });
+      linePolylines.push({ line: 'D', pts: '1005,975 1250,730 1515,730 1880,1095 1985,990 2215,990 2215,110' });
+      connectChain([
+        'bujeon_d','geoje_haemaji','geoje','gyodae','dongnae_d','allak','wondong_d',
+        'jaesong_d','centum_d','bexco','sinhaeundae','songjeong','osiria','gijang',
+        'ilgwang','jwacheon_d','wollae','seosaeng','namchang','mangyang','deokha',
+        'gaeunpo','taehwagang',
+      ], 'D', 1.65, 2.35);
 
-      // Busan-Gimhae LRT (Purple #7d3f98)
-      var lGa = lerpPts([
-        ['掛法Renecite',''], ['西釜山流通地區',''], ['機場',''], ['德斗',''], ['登龜',''],
-      ], 605, 940, 375, 815, 'G', { dy: 24, rot: 20, anchor: 'start' });
-      var lGb = lerpPts([
-        ['平江',''], ['大沙',''], ['佛岩',''], ['池內',''], ['金海大學',''],
-        ['仁濟大學',''], ['金海市廳',''], ['府院',''], ['鳳凰',''], ['首露王陵',''],
-        ['博物館',''], ['蓮池公園',''], ['長神大學',''], ['加耶大學',''],
-      ], 320, 690, 320, 110, 'G', { dx: -18, dy: 6, anchor: 'end' });
-      linePolylines.push({ line: 'G', pts: '670,940 320,760 320,110' });
-      allNodes = allNodes.concat(lGa, lGb);
+      // BUSAN-GIMHAE LRT (Purple #7d3f98)
+      lerpNodes([['掛法Renecite',''],['西釜山流通地區','']], 565, 1070, 455, 1070, 'G', { dy: 26 });
+      lerpNodes([['機場',''],['德斗',''],['登龜','']], 295, 920, 295, 740, 'G', { dx: -18, dy: 6, anchor: 'end' });
+      lerpNodes([['平江',''],['大沙',''],['佛岩',''],['池內',''],['金海大學','']], 295, 580, 295, 300, 'G', { dx: -18, dy: 6, anchor: 'end' });
+      lerpNodes([['仁濟大學',''],['金海市廳',''],['府院',''],['鳳凰',''],['首露王陵',''],['博物館',''],['蓮池公園',''],['長神大學',''],['加耶大學','']], 415, 165, 1055, 165, 'G', { altDy: [-18, 26] });
+      linePolylines.push({ line: 'G', pts: '650,1070 360,1070 295,1005 295,235 365,165 1055,165' });
+      connectChain([
+        'sasang','gwaebeop','seobusan','airport','deokdu','deunggu','daejeo',
+        'pyeonggang','daesa','buram','jinae','gimhae_univ','inje_univ','gimhae_city',
+        'buwon','bonghwang','suro','museum_g','yeonji','jangsin','kaya',
+      ], 'G', 1.15, 2.1);
 
       // Future Yangsan Line dashed reference
-      var futureLine = { pts: '1490,95 1080,52 670,95' };
+      var futureLine = { pts: '1850,250 1440,210 1030,290' };
+
+      // ---------- Route Planner (Dijkstra: 時間最短 / 轉乘最少) ----------
+      var routeOriginId = null;
+      var routeDestId = null;
+      var routeMode = 'time'; // 'time' | 'transfers'
+      var activeRouteResult = null;
+      var activeTargetStation = null;
+      var routePickTarget = null; // 'origin' | 'dest' | null
+
+      // Highlight the armed input box and display the map-pick hint strip
+      function updateRoutePickUI() {
+        var fInp = document.getElementById('routeFromInput');
+        var tInp = document.getElementById('routeToInput');
+        var hint = document.getElementById('routePickHint');
+        var hintText = document.getElementById('routePickHintText');
+        if (!fInp || !tInp || !hint || !hintText) return;
+
+        fInp.classList.remove('ring-2', 'ring-purple-500', 'border-purple-500');
+        tInp.classList.remove('ring-2', 'ring-indigo-500', 'border-indigo-500');
+
+        if (routePickTarget === 'origin') {
+          fInp.classList.add('ring-2', 'ring-purple-500', 'border-purple-500');
+          hint.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border bg-purple-50 border-purple-200 text-purple-800';
+          hintText.textContent = '點選地圖模式：現在點擊任一站點會直接設為「起 · 出發站」';
+        } else if (routePickTarget === 'dest') {
+          tInp.classList.add('ring-2', 'ring-indigo-500', 'border-indigo-500');
+          hint.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border bg-indigo-50 border-indigo-200 text-indigo-800';
+          hintText.textContent = routeOriginId && stationById[routeOriginId]
+            ? '已設出發站「' + stationById[routeOriginId].name + '」，接著點擊地圖站點會設為「終 · 抵達站」'
+            : '點選地圖模式：現在點擊任一站點會直接設為「終 · 抵達站」';
+        } else {
+          hint.classList.add('hidden');
+        }
+      }
+
+      // Shared helper to assign Origin / Destination and auto-advance or calculate route
+      function setRoutePoint(kind, st) {
+        if (!st) return false;
+        if (kind === 'origin') {
+          if (routeDestId === st.id) {
+            showToast('出發站與抵達站不能相同，請另選一站');
+            return false;
+          }
+          routeOriginId = st.id;
+          document.getElementById('routeFromInput').value = st.name;
+          document.getElementById('routeFromDropdown').classList.add('hidden');
+          renderRouteOnMap();
+          if (routeDestId) {
+            routePickTarget = null;
+            updateRoutePickUI();
+            executeRouteSearch(true);
+          } else {
+            routePickTarget = 'dest';
+            updateRoutePickUI();
+            showToast('已設出發站「' + st.name + '」｜請再點選抵達站');
+          }
+          return true;
+        }
+        if (kind === 'dest') {
+          if (routeOriginId === st.id) {
+            showToast('抵達站與出發站不能相同，請另選一站');
+            return false;
+          }
+          routeDestId = st.id;
+          document.getElementById('routeToInput').value = st.name;
+          document.getElementById('routeToDropdown').classList.add('hidden');
+          renderRouteOnMap();
+          if (routeOriginId) {
+            routePickTarget = null;
+            updateRoutePickUI();
+            executeRouteSearch(true);
+          } else {
+            routePickTarget = 'origin';
+            updateRoutePickUI();
+            showToast('已設抵達站「' + st.name + '」｜請再點選出發站');
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function renderMapStationFloat(st) {
+        var box = document.getElementById('mapStationFloat');
+        if (!box) return;
+        if (!st) {
+          box.classList.add('hidden');
+          return;
+        }
+        document.getElementById('floatStationBadges').innerHTML = st.lines.map(function (ln) {
+          return '<span class="px-1.5 py-0.5 rounded text-white text-[10px] font-bold leading-none" style="background:' + LINE_COLORS[ln] + '">' + LINE_NAMES[ln] + '</span>';
+        }).join('');
+        document.getElementById('floatStationName').textContent = (st.trip ? '★ ' : '') + st.name;
+        box.classList.remove('hidden');
+      }
+
+      // Dijkstra route planner supporting 'time' (fastest) and 'transfers' (fewest transfers)
+      function findRoute(startId, endId, mode) {
+        if (!stationById[startId] || !stationById[endId]) return null;
+        var queue = [];
+        var visited = {};
+        var bestCost = {};
+        var prev = {};
+
+        function pushState(id, line, cost, min, km, stops, transfers, prevInfo) {
+          var key = id + '|' + (line || '');
+          if (visited[key]) return;
+          if (bestCost[key] !== undefined && cost >= bestCost[key]) return;
+          bestCost[key] = cost;
+          if (prevInfo !== null) prev[key] = prevInfo;
+          queue.push({ key: key, id: id, line: line, cost: cost, min: min, km: km, stops: stops, transfers: transfers });
+        }
+
+        pushState(startId, null, 0, 0, 0, 0, 0, null);
+
+        var bestEnd = null;
+        while (queue.length > 0) {
+          queue.sort(function (a, b) { return a.cost - b.cost; });
+          var cur = queue.shift();
+          if (visited[cur.key]) continue;
+          visited[cur.key] = true;
+
+          if (cur.id === endId) {
+            bestEnd = cur;
+            break;
+          }
+
+          var edges = graphAdj[cur.id] || [];
+          for (var i = 0; i < edges.length; i++) {
+            var e = edges[i];
+            var isTransfer = cur.line !== null && cur.line !== e.line;
+            var xferMin = isTransfer ? 3.2 : 0;
+            if (isTransfer && (cur.id === 'sasang' || cur.id === 'bexco' || cur.id === 'gyodae')) xferMin = 4.2;
+            var stepCost = mode === 'transfers'
+              ? e.min + xferMin + (isTransfer ? 1000 : 0)
+              : e.min + xferMin;
+            pushState(
+              e.to,
+              e.line,
+              cur.cost + stepCost,
+              cur.min + e.min + xferMin,
+              cur.km + e.km,
+              cur.stops + 1,
+              cur.transfers + (isTransfer ? 1 : 0),
+              { prevKey: cur.key, from: cur.id, to: e.to, line: e.line, min: e.min, xferMin: xferMin, isTransfer: isTransfer }
+            );
+          }
+        }
+
+        if (!bestEnd) return null;
+
+        // Reconstruct steps & legs
+        var steps = [];
+        var k = bestEnd.key;
+        while (prev[k]) {
+          steps.push(prev[k]);
+          k = prev[k].prevKey;
+        }
+        steps.reverse();
+
+        var legs = [];
+        var cumMin = 0;
+        var usedLines = {};
+        steps.forEach(function (s) {
+          usedLines[s.line] = true;
+          if (!legs.length || legs[legs.length - 1].line !== s.line) {
+            if (legs.length) cumMin += s.xferMin;
+            legs.push({
+              line: s.line,
+              from: s.from,
+              to: s.to,
+              stations: [s.from, s.to],
+              departMin: Math.round(cumMin),
+              stops: 1,
+            });
+          } else {
+            legs[legs.length - 1].to = s.to;
+            legs[legs.length - 1].stations.push(s.to);
+            legs[legs.length - 1].stops += 1;
+          }
+          cumMin += s.min;
+          legs[legs.length - 1].arriveMin = Math.round(cumMin);
+        });
+
+        // 2026 Busan Metro Fare Estimate (KRW)
+        var km = bestEnd.km;
+        var cardFare = km <= 10 ? 1600 : 1800;
+        var cashFare = km <= 10 ? 1700 : 1900;
+        if (usedLines['D'] && km > 20) {
+          cardFare += 200;
+          cashFare += 200;
+        }
+
+        return {
+          km: km,
+          minutes: Math.max(2, Math.round(bestEnd.min)),
+          stops: bestEnd.stops,
+          transfers: bestEnd.transfers,
+          cardFare: cardFare,
+          cashFare: cashFare,
+          usedLines: usedLines,
+          steps: steps,
+          legs: legs,
+          mode: mode,
+        };
+      }
+
+      function renderRouteOnMap() {
+        var hlLayer = document.getElementById('fullRouteHighlightLayer');
+        var pinLayer = document.getElementById('fullPinsLayer');
+        hlLayer.innerHTML = '';
+        pinLayer.innerHTML = '';
+
+        // Highlight / Dim tracks & stations when a route is active
+        var routeNodeSet = {};
+        if (activeRouteResult) {
+          activeRouteResult.legs.forEach(function (leg) {
+            var pts = leg.stations.map(function (id) {
+              routeNodeSet[id] = true;
+              return stationById[id].x + ',' + stationById[id].y;
+            }).join(' ');
+            var glow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            glow.setAttribute('points', pts);
+            glow.setAttribute('fill', 'none');
+            glow.setAttribute('stroke', '#FFFFFF');
+            glow.setAttribute('stroke-width', '26');
+            glow.setAttribute('stroke-linecap', 'round');
+            glow.setAttribute('stroke-linejoin', 'round');
+            glow.setAttribute('opacity', '0.92');
+            hlLayer.appendChild(glow);
+
+            var lineEl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            lineEl.setAttribute('points', pts);
+            lineEl.setAttribute('fill', 'none');
+            lineEl.setAttribute('stroke', LINE_COLORS[leg.line]);
+            lineEl.setAttribute('stroke-width', '15');
+            lineEl.setAttribute('stroke-linecap', 'round');
+            lineEl.setAttribute('stroke-linejoin', 'round');
+            lineEl.setAttribute('class', 'route-glow');
+            hlLayer.appendChild(lineEl);
+          });
+          document.querySelectorAll('[data-line-el]').forEach(function (el) { el.classList.add('dimmed'); });
+          document.querySelectorAll('#fullStationsLayer [data-st-id], #fullLabelsLayer [data-st-id]').forEach(function (el) {
+            el.classList.toggle('dimmed', !routeNodeSet[el.getAttribute('data-st-id')]);
+          });
+        } else {
+          document.querySelectorAll('[data-line-el]').forEach(function (el) { el.classList.remove('dimmed'); });
+          document.querySelectorAll('#fullStationsLayer [data-st-id], #fullLabelsLayer [data-st-id]').forEach(function (el) { el.classList.remove('dimmed'); });
+        }
+
+        function drawPin(st, text, bgColor) {
+          if (!st) return;
+          var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('transform', 'translate(' + st.x + ',' + st.y + ')');
+          var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M0,0 C-18,-22 -26,-38 -26,-52 C-26,-67 -14,-78 0,-78 C14,-78 26,-67 26,-52 C26,-38 18,-22 0,0 Z');
+          path.setAttribute('fill', bgColor);
+          path.setAttribute('stroke', '#FFFFFF');
+          path.setAttribute('stroke-width', '4');
+          g.appendChild(path);
+          var lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lbl.setAttribute('x', '0'); lbl.setAttribute('y', '-44');
+          lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('font-size', '26');
+          lbl.setAttribute('font-weight', '900'); lbl.setAttribute('fill', '#FFFFFF');
+          lbl.textContent = text;
+          g.appendChild(lbl);
+          pinLayer.appendChild(g);
+        }
+
+        if (routeOriginId) drawPin(stationById[routeOriginId], '起', '#7C3AED');
+        if (routeDestId) drawPin(stationById[routeDestId], '終', '#4338CA');
+      }
+
+      function renderRouteResultPanel() {
+        var panel = document.getElementById('routeResultPanel');
+        if (!activeRouteResult) {
+          panel.classList.add('hidden');
+          panel.innerHTML = '';
+          return;
+        }
+        var r = activeRouteResult;
+        var originName = stationById[routeOriginId].name;
+        var destName = stationById[routeDestId].name;
+        var needCardWarn = !!(r.usedLines['D'] || r.usedLines['G']);
+
+        var legsHtml = r.legs.map(function (leg, idx) {
+          var fromSt = stationById[leg.from];
+          var toSt = stationById[leg.to];
+          var color = LINE_COLORS[leg.line];
+          var xferBadge = idx > 0
+            ? '<div class="ml-1 my-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">於「' + fromSt.name + '」轉乘 ' + LINE_NAMES[leg.line] + '</div>'
+            : '';
+          return xferBadge +
+            '<div class="flex items-stretch gap-3">' +
+              '<div class="flex flex-col items-center py-0.5">' +
+                '<span class="w-3.5 h-3.5 rounded-full border-[3px] bg-white shrink-0" style="border-color:' + color + '"></span>' +
+                '<span class="flex-1 w-1 my-0.5 rounded-full" style="background:' + color + '; min-height:24px"></span>' +
+                '<span class="w-3.5 h-3.5 rounded-full border-[3px] bg-white shrink-0" style="border-color:' + color + '"></span>' +
+              '</div>' +
+              '<div class="flex-1 pb-2 flex flex-col justify-between gap-1 text-xs sm:text-sm">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-extrabold text-slate-900">' + fromSt.name + ' <span class="font-semibold text-xs px-1.5 py-0.5 rounded text-white ml-1" style="background:' + color + '">' + LINE_NAMES[leg.line] + '</span></span>' +
+                  '<span class="text-xs font-bold text-slate-500">' + (idx === 0 ? '出發' : leg.departMin + ' 分') + '</span>' +
+                '</div>' +
+                '<div class="text-[11px] text-slate-500 font-medium">途經 ' + leg.stops + ' 站</div>' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-extrabold text-slate-900">' + toSt.name + '</span>' +
+                  '<span class="text-xs font-bold text-ocean">' + leg.arriveMin + ' 分</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+
+        panel.innerHTML =
+          '<div class="bg-slate-50 border-b border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-1.5">' +
+              '<button type="button" data-route-mode="time" class="route-mode-btn px-3 py-1 rounded-lg text-xs font-extrabold transition ' + (routeMode === 'time' ? 'bg-ocean text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100') + '">時間最短</button>' +
+              '<button type="button" data-route-mode="transfers" class="route-mode-btn px-3 py-1 rounded-lg text-xs font-extrabold transition ' + (routeMode === 'transfers' ? 'bg-ocean text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100') + '">轉乘最少</button>' +
+            '</div>' +
+            '<span class="text-xs font-bold text-slate-500">' + originName + ' → ' + destName + '</span>' +
+          '</div>' +
+          '<div class="p-4 space-y-3">' +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">' +
+              '<div class="p-2 rounded-xl bg-ocean-light/60"><div class="text-[11px] text-slate-500 font-semibold">預估時間</div><div class="text-base font-black text-coral">約 ' + r.minutes + ' 分鐘</div></div>' +
+              '<div class="p-2 rounded-xl bg-ocean-light/60"><div class="text-[11px] text-slate-500 font-semibold">停靠 / 距離</div><div class="text-sm font-black text-ocean">' + r.stops + ' 站 · ' + r.km.toFixed(1) + ' km</div></div>' +
+              '<div class="p-2 rounded-xl bg-ocean-light/60"><div class="text-[11px] text-slate-500 font-semibold">轉乘次數</div><div class="text-base font-black text-ocean">' + r.transfers + ' 次</div></div>' +
+              '<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200/70"><div class="text-[11px] text-slate-500 font-semibold">預估票價（成人）</div><div class="text-sm font-black text-emerald-700">卡 ' + fmtKRW(r.cardFare) + '</div><div class="text-[10px] font-semibold text-slate-500">現金 ' + fmtKRW(r.cashFare) + '</div></div>' +
+            '</div>' +
+            '<div class="pt-1">' + legsHtml + '</div>' +
+            (needCardWarn ? '<div class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">⚠️ 此路線含「東海線」或「金海輕軌」，地鐵一日券／紙本單程票無法跨線轉乘，請務必刷 T-money / WOWPASS 等交通卡！</div>' : '') +
+            '<div class="text-[10px] text-slate-400">※ 以上距離、時間與票價（約 NT$' + Math.round(r.cardFare * vbpRate) + '）為 2026 參考估算值，實際請依現場與 Naver Map 為準。</div>' +
+          '</div>';
+        panel.classList.remove('hidden');
+
+        panel.querySelectorAll('.route-mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            routeMode = btn.getAttribute('data-route-mode');
+            executeRouteSearch(false);
+          });
+        });
+      }
+
+      function executeRouteSearch(shouldZoom) {
+        if (!routeOriginId || !routeDestId) {
+          activeRouteResult = null;
+          renderRouteResultPanel();
+          renderRouteOnMap();
+          return;
+        }
+        if (routeOriginId === routeDestId) {
+          showToast('出發站與抵達站不能相同');
+          return;
+        }
+        activeRouteResult = findRoute(routeOriginId, routeDestId, routeMode);
+        if (!activeRouteResult) {
+          showToast('查無可用路線');
+          return;
+        }
+        renderRouteResultPanel();
+        renderRouteOnMap();
+        if (shouldZoom) {
+          showToast('已規劃路線：' + stationById[routeOriginId].name + ' → ' + stationById[routeDestId].name + '（約 ' + activeRouteResult.minutes + ' 分・' + fmtKRW(activeRouteResult.cardFare) + '）');
+          // Zoom viewBox cleanly to fit all route stations
+          var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          activeRouteResult.legs.forEach(function (leg) {
+            leg.stations.forEach(function (id) {
+              var s = stationById[id];
+              if (s.x < minX) minX = s.x;
+              if (s.x > maxX) maxX = s.x;
+              if (s.y < minY) minY = s.y;
+              if (s.y > maxY) maxY = s.y;
+            });
+          });
+          var pad = 260;
+          var spanW = Math.max(480, (maxX - minX) + pad * 2);
+          var spanH = Math.max(340, (maxY - minY) + pad * 2);
+          var targetPct = Math.min(450, Math.max(100, Math.min(MAP_W / spanW, MAP_H / spanH) * 100));
+          centerOnSvgPoint((minX + maxX) / 2, (minY + maxY) / 2, targetPct);
+        }
+      }
+
+      function clearRoutePlanner() {
+        routeOriginId = null;
+        routeDestId = null;
+        activeRouteResult = null;
+        routePickTarget = null;
+        document.getElementById('routeFromInput').value = '';
+        document.getElementById('routeToInput').value = '';
+        updateRoutePickUI();
+        renderMapStationFloat(null);
+        renderRouteResultPanel();
+        renderRouteOnMap();
+      }
 
       // True Vector ViewBox Zoom State
       var vb = { x: 0, y: 0, w: MAP_W, h: MAP_H };
       var fontScale = 1.0;
-      var activeTargetStation = null;
 
       var fullSvg = document.getElementById('fullSubwaySvg');
       var vp = document.getElementById('subwayViewport');
@@ -1566,8 +2279,8 @@
       var zoomBadge = document.getElementById('zoomBadgeText');
 
       function clampViewBox() {
-        var minW = MAP_W / 10; // 1000% max zoom (240 units wide -> 2-3 stations!)
-        var maxW = MAP_W;      // 100% full network
+        var minW = MAP_W / 10;
+        var maxW = MAP_W;
         if (vb.w < minW) { vb.w = minW; vb.h = MAP_H * (vb.w / MAP_W); }
         if (vb.w > maxW) { vb.w = maxW; vb.h = MAP_H; }
         vb.h = MAP_H * (vb.w / MAP_W);
@@ -1621,8 +2334,8 @@
         if (!activeTargetStation) return;
         var b1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         b1.setAttribute('cx', activeTargetStation.x); b1.setAttribute('cy', activeTargetStation.y);
-        b1.setAttribute('r', '22'); b1.setAttribute('fill', 'none');
-        b1.setAttribute('stroke', '#E86A4A'); b1.setAttribute('stroke-width', '5');
+        b1.setAttribute('r', '18'); b1.setAttribute('fill', 'none');
+        b1.setAttribute('stroke', '#E86A4A'); b1.setAttribute('stroke-width', '3.5');
         b1.setAttribute('class', 'target-beacon');
         layer.appendChild(b1);
       }
@@ -1640,7 +2353,7 @@
         var lblLayer = document.getElementById('fullLabelsLayer');
         linesLayer.innerHTML = ''; stLayer.innerHTML = ''; lblLayer.innerHTML = '';
 
-        // Thick high-contrast tracks
+        // Draw Tracks
         linePolylines.forEach(function (lp) {
           var el = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
           el.setAttribute('points', lp.pts);
@@ -1653,20 +2366,6 @@
           linesLayer.appendChild(el);
         });
 
-        // Dashed transfer connectors to Donghae Line (matches official Busan map)
-        var dhConnectors = [
-          { x1: 1235, y1: 940, x2: 140, y2: 1465, label: '' },
-          { x1: 1995, y1: 940, x2: 1015, y2: 1465, label: 'BEXCO 轉乘' },
-        ];
-        dhConnectors.forEach(function (cn) {
-          var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          ln.setAttribute('x1', cn.x1); ln.setAttribute('y1', cn.y1);
-          ln.setAttribute('x2', cn.x2); ln.setAttribute('y2', cn.y2);
-          ln.setAttribute('stroke', '#CBD5E1'); ln.setAttribute('stroke-width', '3');
-          ln.setAttribute('stroke-dasharray', '10 10');
-          linesLayer.appendChild(ln);
-        });
-
         // Future Yangsan Line dashed reference
         var fl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
         fl.setAttribute('points', futureLine.pts);
@@ -1677,24 +2376,48 @@
         linesLayer.appendChild(fl);
 
         var ftxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        ftxt.setAttribute('x', '1080'); ftxt.setAttribute('y', '38');
-        ftxt.setAttribute('text-anchor', 'middle'); ftxt.setAttribute('font-size', '17');
+        ftxt.setAttribute('x', '1440'); ftxt.setAttribute('y', '194');
+        ftxt.setAttribute('text-anchor', 'middle'); ftxt.setAttribute('font-size', '16');
         ftxt.setAttribute('font-weight', '700'); ftxt.setAttribute('fill', '#64748B');
-        ftxt.textContent = '梁山線延伸（虛線參考：2026/12/31 預定通車，12/4–12/6 尚未營運）';
+        ftxt.textContent = '梁山線延伸（虛線參考：2026/12/31 預定通車）';
         lblLayer.appendChild(ftxt);
 
-        var dht = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        dht.setAttribute('x', '140'); dht.setAttribute('y', '1430');
-        dht.setAttribute('font-size', '19'); dht.setAttribute('font-weight', '800'); dht.setAttribute('fill', '#009fe3');
-        dht.textContent = '東海線（廣域電鐵：釜田 ↔ 巨堤 ↔ 釜山教育大學 ↔ BEXCO ↔ 松亭 ↔ 太和江）';
-        lblLayer.appendChild(dht);
+        // Airport airplane icon beside 機場站 (matches Hanchao map!)
+        var plane = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        plane.setAttribute('transform', 'translate(328,904) scale(1.25)');
+        plane.innerHTML = '<path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#0284C7"/>';
+        lblLayer.appendChild(plane);
 
-        // Draw Bold Stations & Large Halo Labels
+        // Line terminus badges (G, K, 1, 2, 3, 4)
+        var badges = [
+          { x: 1095, y: 165, bg: '#7d3f98', t: 'G' },
+          { x: 245, y: 650, bg: '#d9a416', t: '3' },
+          { x: 1895, y: 250, bg: '#ea6336', t: '1' },
+          { x: 785, y: 1565, bg: '#ea6336', t: '1' },
+          { x: 1075, y: 290, bg: '#39b54a', t: '2' },
+          { x: 2225, y: 1095, bg: '#39b54a', t: '2' },
+          { x: 2170, y: 770, bg: '#3b69b8', t: '4' },
+          { x: 2215, y: 66, bg: '#009fe3', t: 'K' },
+        ];
+        badges.forEach(function (b) {
+          var bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          bg.setAttribute('cx', b.x); bg.setAttribute('cy', b.y); bg.setAttribute('r', '18');
+          bg.setAttribute('fill', b.bg);
+          lblLayer.appendChild(bg);
+          var tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          tx.setAttribute('x', b.x); tx.setAttribute('y', b.y + 7);
+          tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('font-size', '20');
+          tx.setAttribute('font-weight', '900'); tx.setAttribute('fill', '#FFFFFF');
+          tx.textContent = b.t;
+          lblLayer.appendChild(tx);
+        });
+
+        // Draw Stations & Labels
         allNodes.forEach(function (st) {
-          if (st.skip) return;
           var color = LINE_COLORS[st.line] || '#0F3D5E';
           var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          g.setAttribute('data-st-line', (st.lines ? st.lines.join(',') : st.line));
+          g.setAttribute('data-st-id', st.id);
+          g.setAttribute('data-st-line', st.lines.join(','));
           g.setAttribute('data-st-trip', st.trip ? '1' : '0');
 
           if (st.trip) {
@@ -1707,7 +2430,7 @@
 
           var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           c.setAttribute('cx', st.x); c.setAttribute('cy', st.y);
-          c.setAttribute('r', st.trip ? '15' : (st.transfer ? '12' : '7.5'));
+          c.setAttribute('r', st.trip ? '14' : (st.transfer ? '12' : '7.5'));
           c.setAttribute('fill', '#FFFFFF');
           c.setAttribute('stroke', st.trip ? '#E86A4A' : (st.transfer ? '#0F3D5E' : color));
           c.setAttribute('stroke-width', st.trip ? '5.5' : (st.transfer ? '5' : '3.5'));
@@ -1716,47 +2439,171 @@
           g.appendChild(c);
           stLayer.appendChild(g);
 
-          var baseFont = st.trip ? 22 : (st.transfer ? 20 : 16);
+          var baseFont = st.trip ? 21 : (st.transfer ? 19 : 15);
           var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           var lx = st.x + st.dx, ly = st.y + st.dy;
-          t.setAttribute('x', lx); t.setAttribute('y', ly);
-          t.setAttribute('text-anchor', st.anchor);
-          t.setAttribute('data-base-font', String(baseFont));
+          t.setAttribute('x', lx);
+          t.setAttribute('y', ly);
+          t.setAttribute('text-anchor', st.anchor || 'middle');
           t.setAttribute('font-size', (baseFont * fontScale).toFixed(1));
-          t.setAttribute('font-weight', st.trip || st.transfer ? '900' : '700');
-          t.setAttribute('fill', st.trip ? '#C2410C' : (st.transfer ? '#0F3D5E' : '#1E293B'));
+          t.setAttribute('data-base-font', String(baseFont));
+          t.setAttribute('font-weight', (st.trip || st.transfer) ? '900' : '700');
+          t.setAttribute('fill', st.trip ? '#C2410C' : (st.transfer ? '#0F3D5E' : '#334155'));
           t.setAttribute('class', 'station-label cursor-pointer');
-          t.setAttribute('data-st-line', (st.lines ? st.lines.join(',') : st.line));
+          t.setAttribute('data-st-id', st.id);
+          t.setAttribute('data-st-line', st.lines.join(','));
           t.setAttribute('data-st-trip', st.trip ? '1' : '0');
-          if (st.rot) t.setAttribute('transform', 'rotate(' + st.rot + ' ' + lx + ' ' + ly + ')');
-          t.textContent = (st.trip ? '★ ' : '') + st.name;
+          if (st.rot) {
+            t.setAttribute('transform', 'rotate(' + st.rot + ' ' + lx + ' ' + ly + ')');
+          }
+          t.textContent = st.name;
           t.addEventListener('click', function () { selectStation(st); });
           lblLayer.appendChild(t);
         });
-
         applyViewBox();
       }
 
-      function selectStation(st) {
+      function selectStation(st, skipAutoPick) {
         activeTargetStation = st;
         renderTargetBeacon();
-        var badges = (st.lines || [st.line]).map(function (ln) {
+        renderMapStationFloat(st);
+        var badges = st.lines.map(function (ln) {
           return '<span class="px-2 py-0.5 rounded-full text-white text-[10px] font-bold" style="background:' + LINE_COLORS[ln] + '">' + LINE_NAMES[ln] + '</span>';
         }).join('');
         document.getElementById('detailBadges').innerHTML = badges + (st.trip ? '<span class="px-2 py-0.5 rounded-full bg-coral text-white text-[10px] font-bold">★ 本行程站點</span>' : '');
         document.getElementById('detailTitle').textContent = st.name + (st.code ? '（' + st.code + '）' : '');
         var info = tripDetails[st.name];
-        document.getElementById('detailDesc').textContent = info ? info.desc : (st.transfer ? '主要轉乘站，點擊上方路線篩選可檢視轉乘方向。' : LINE_NAMES[st.line] + ' 沿線站點。');
+        document.getElementById('detailDesc').textContent = info ? info.desc : (st.transfer ? '主要轉乘站，可點右側按鈕設為起點或終點查詢票價與時間。' : LINE_NAMES[st.line] + ' 沿線站點。');
         document.getElementById('detailLinks').innerHTML = (info && info.links.length)
           ? info.links.map(function (l) {
               return '<a href="' + l.url + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-naver text-white text-xs font-bold hover:bg-naver-dark transition">' + l.label + ' ↗</a>';
             }).join('')
           : '';
+        document.getElementById('detailRouteActions').classList.remove('hidden');
+
+        // Directly fill Origin or Destination when the user focused a route input box
+        if (!skipAutoPick && routePickTarget) {
+          setRoutePoint(routePickTarget, st);
+        }
       }
 
-      // Line Filter Pills (highlights selected line with thicker stroke)
+      // Origin / Destination Set Buttons (Station Detail Card + Floating Map Bar)
+      document.getElementById('btnSetAsOrigin').addEventListener('click', function () {
+        setRoutePoint('origin', activeTargetStation);
+      });
+      document.getElementById('btnSetAsDest').addEventListener('click', function () {
+        setRoutePoint('dest', activeTargetStation);
+      });
+      document.getElementById('floatSetOrigin').addEventListener('click', function () {
+        setRoutePoint('origin', activeTargetStation);
+      });
+      document.getElementById('floatSetDest').addEventListener('click', function () {
+        setRoutePoint('dest', activeTargetStation);
+      });
+      document.getElementById('floatClose').addEventListener('click', function () {
+        renderMapStationFloat(null);
+      });
+      document.getElementById('btnRoutePickCancel').addEventListener('click', function () {
+        routePickTarget = null;
+        updateRoutePickUI();
+      });
+
+      // Route Planner Input Autocomplete (also lists trip & transfer stations when focused empty)
+      var suggestedStationIds = ['airport', 'sasang', 'seomyeon', 'yeonsan', 'minam', 'dongnae', 'deokcheon', 'geoje', 'gyodae', 'suyeong', 'gwangan', 'geumnyeonsan', 'centumcity', 'bexco', 'haeundae', 'songjeong', 'nampo', 'jagalchi'];
+      function bindRouteAutocomplete(inputId, dropId, isOrigin) {
+        var inp = document.getElementById(inputId);
+        var drop = document.getElementById(dropId);
+        function renderHits() {
+          var q = inp.value.trim().toLowerCase();
+          var hits = q
+            ? allNodes.filter(function (s) {
+                return s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.toLowerCase().indexOf(q) !== -1);
+              }).slice(0, 12)
+            : suggestedStationIds.map(function (id) { return stationById[id]; }).filter(Boolean);
+          if (!hits.length) { drop.classList.add('hidden'); return; }
+          drop.innerHTML = q ? '' : '<div class="px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500">熱門／本行程與轉乘站（也可直接點地圖站點）</div>';
+          hits.forEach(function (st) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'w-full text-left px-3 py-2 hover:bg-ocean-light text-xs font-bold text-slate-800 flex items-center justify-between border-b border-slate-100 last:border-0';
+            item.innerHTML = '<span>' + (st.trip ? '★ ' : '') + st.name + '</span><span class="text-[10px] text-slate-400">' + st.lines.map(function (l) { return LINE_NAMES[l]; }).join('/') + '</span>';
+            item.addEventListener('click', function () {
+              setRoutePoint(isOrigin ? 'origin' : 'dest', st);
+            });
+            drop.appendChild(item);
+          });
+          drop.classList.remove('hidden');
+        }
+        inp.addEventListener('focus', function () {
+          routePickTarget = isOrigin ? 'origin' : 'dest';
+          updateRoutePickUI();
+          renderHits();
+        });
+        inp.addEventListener('input', function () {
+          var curVal = inp.value.trim();
+          if (isOrigin && routeOriginId && (!stationById[routeOriginId] || stationById[routeOriginId].name !== curVal)) {
+            routeOriginId = null;
+            renderRouteOnMap();
+          } else if (!isOrigin && routeDestId && (!stationById[routeDestId] || stationById[routeDestId].name !== curVal)) {
+            routeDestId = null;
+            renderRouteOnMap();
+          }
+          renderHits();
+        });
+        document.addEventListener('click', function (e) {
+          if (!inp.contains(e.target) && !drop.contains(e.target)) drop.classList.add('hidden');
+        });
+      }
+      bindRouteAutocomplete('routeFromInput', 'routeFromDropdown', true);
+      bindRouteAutocomplete('routeToInput', 'routeToDropdown', false);
+
+      document.getElementById('btnRouteSwap').addEventListener('click', function () {
+        var tmpId = routeOriginId; routeOriginId = routeDestId; routeDestId = tmpId;
+        var fInp = document.getElementById('routeFromInput'), tInp = document.getElementById('routeToInput');
+        var tmpVal = fInp.value; fInp.value = tInp.value; tInp.value = tmpVal;
+        if (routeOriginId && routeDestId) executeRouteSearch(false);
+        else renderRouteOnMap();
+      });
+
+      document.getElementById('btnRouteSearch').addEventListener('click', function () {
+        var fVal = document.getElementById('routeFromInput').value.trim().toLowerCase();
+        var tVal = document.getElementById('routeToInput').value.trim().toLowerCase();
+        if (!routeOriginId && fVal) {
+          var mf = allNodes.find(function (s) { return s.name.toLowerCase().indexOf(fVal) !== -1; });
+          if (mf) { routeOriginId = mf.id; document.getElementById('routeFromInput').value = mf.name; }
+        }
+        if (!routeDestId && tVal) {
+          var mt = allNodes.find(function (s) { return s.name.toLowerCase().indexOf(tVal) !== -1; });
+          if (mt) { routeDestId = mt.id; document.getElementById('routeToInput').value = mt.name; }
+        }
+        if (!routeOriginId || !routeDestId) {
+          showToast('請先輸入或點選「起點」與「終點」站名');
+          return;
+        }
+        executeRouteSearch(true);
+      });
+
+      document.getElementById('btnRouteClear').addEventListener('click', clearRoutePlanner);
+
+      document.querySelectorAll('.quick-route-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var fromId = btn.getAttribute('data-quick-from');
+          var toId = btn.getAttribute('data-quick-to');
+          if (!stationById[fromId] || !stationById[toId]) return;
+          routeOriginId = fromId;
+          routeDestId = toId;
+          document.getElementById('routeFromInput').value = stationById[fromId].name;
+          document.getElementById('routeToInput').value = stationById[toId].name;
+          routeMode = 'time';
+          executeRouteSearch(true);
+        });
+      });
+
+      // Line Filter Pills
       document.querySelectorAll('.line-pill').forEach(function (btn) {
         btn.addEventListener('click', function () {
+          // Clear route dim when using line filter
+          if (activeRouteResult) clearRoutePlanner();
           var f = btn.getAttribute('data-line-filter');
           document.querySelectorAll('.line-pill').forEach(function (b) {
             var act = b.getAttribute('data-line-filter') === f;
@@ -1789,15 +2636,15 @@
         });
       });
 
-      // District Quick-Jump Zoom Buttons
+      // District Quick-Jump Zoom Buttons (updated for 2400 x 1680 layout)
       var districtZones = {
         all: { x: MAP_W / 2, y: MAP_H / 2, pct: 100 },
-        airport: { x: 520, y: 860, pct: 360 },
-        seomyeon: { x: 1320, y: 810, pct: 380 },
-        nampo: { x: 960, y: 1230, pct: 400 },
-        haeundae: { x: 1960, y: 960, pct: 380 },
-        songjeong: { x: 1280, y: 1470, pct: 400 },
-        north: { x: 1250, y: 420, pct: 320 },
+        airport: { x: 480, y: 920, pct: 320 },
+        seomyeon: { x: 1220, y: 880, pct: 340 },
+        nampo: { x: 560, y: 1320, pct: 340 },
+        haeundae: { x: 1860, y: 1120, pct: 320 },
+        songjeong: { x: 2050, y: 880, pct: 280 },
+        north: { x: 1250, y: 520, pct: 260 },
       };
       document.querySelectorAll('.zone-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -1856,6 +2703,7 @@
       }
 
       vp.addEventListener('pointerdown', function (e) {
+        if (e.target.closest && e.target.closest('#mapStationFloat')) return;
         if (e.target.classList.contains('station-dot') || e.target.classList.contains('station-label')) return;
         vp.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
@@ -1904,17 +2752,34 @@
           applyViewBox();
         }
       });
-
+      // Release captured pointers so panning and pinching reset cleanly
       function endPointer(e) {
-        activePointers.delete(e.pointerId);
-        if (activePointers.size < 2) pinchStartDist = 0;
-        if (activePointers.size === 0) { dragStartPt = null; dragStartVb = null; }
+        if (activePointers.has(e.pointerId)) {
+          try { vp.releasePointerCapture(e.pointerId); } catch (err) {}
+          activePointers.delete(e.pointerId);
+        }
+        if (activePointers.size < 2) {
+          pinchStartDist = 0;
+          pinchStartVb = null;
+        }
+        if (activePointers.size === 0) {
+          dragStartPt = null;
+          dragStartVb = null;
+        }
       }
       vp.addEventListener('pointerup', endPointer);
       vp.addEventListener('pointercancel', endPointer);
-
-      // Smooth mouse wheel zoom anchored at cursor
+      // Smooth mouse wheel zoom (always in fullscreen; require Ctrl/Cmd inline so page scrolling never gets hijacked)
+      var wheelHintShown = false;
       vp.addEventListener('wheel', function (e) {
+        var isFs = fullCard.classList.contains('map-fullscreen');
+        if (!isFs && !e.ctrlKey && !e.metaKey) {
+          if (!wheelHintShown) {
+            wheelHintShown = true;
+            showToast('按住 Ctrl＋滾輪，或點「全螢幕」與下方 ＋/－ 縮放地圖');
+          }
+          return;
+        }
         e.preventDefault();
         var sp = clientToSvg(e.clientX, e.clientY);
         var curPct = (MAP_W / vb.w) * 100;
@@ -1925,7 +2790,7 @@
       var stInput = document.getElementById('stationSearchInput');
       var stDrop = document.getElementById('stationSearchDropdown');
       function jumpToStation(st) {
-        selectStation(st);
+        selectStation(st, true);
         centerOnSvgPoint(st.x, st.y, 450);
         stDrop.classList.add('hidden');
         stInput.value = st.name;
@@ -1934,7 +2799,7 @@
         var q = stInput.value.trim().toLowerCase();
         if (!q) { stDrop.classList.add('hidden'); return; }
         var hits = allNodes.filter(function (s) {
-          return !s.skip && (s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.toLowerCase().indexOf(q) !== -1));
+          return s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.toLowerCase().indexOf(q) !== -1);
         }).slice(0, 12);
         if (!hits.length) { stDrop.classList.add('hidden'); return; }
         stDrop.innerHTML = '';
@@ -1952,7 +2817,7 @@
         if (e.key === 'Enter') {
           var q = stInput.value.trim().toLowerCase();
           var first = allNodes.find(function (s) {
-            return !s.skip && (s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.toLowerCase().indexOf(q) !== -1));
+            return s.name.toLowerCase().indexOf(q) !== -1 || (s.code && s.code.toLowerCase().indexOf(q) !== -1);
           });
           if (first) jumpToStation(first);
         }
@@ -2008,8 +2873,11 @@
           { name: '釜山站', x: 260, y: 250, line: '1', dy: -16 },
           { name: '蓮山', x: 540, y: 68, line: '1', transfer: true, trip: true, dy: -18 },
           { name: '東萊', x: 620, y: 68, line: '1', dy: -16 },
-          { name: 'BEXCO(東海)', x: 710, y: 285, line: 'D', dy: 24 },
-          { name: '松亭', x: 825, y: 285, line: 'D', trip: true, dy: -16 },
+          { name: '教育大學', x: 585, y: 54, line: 'D', transfer: true, dy: -16 },
+          { name: '安樂', x: 645, y: 54, line: 'D', dy: -16 },
+          { name: 'BEXCO(東海)', x: 710, y: 145, line: 'D', transfer: true, dy: 24 },
+          { name: '新海雲臺', x: 770, y: 96, line: 'D', dy: -16 },
+          { name: '松亭', x: 835, y: 96, line: 'D', trip: true, dy: -16 },
         ];
 
         compactStops.forEach(function (st) {
@@ -2146,6 +3014,7 @@
       });
 
       /* ---------- Init ---------- */
+      initSectionNavSpy();
       renderChecklist();
       renderTimeline();
       renderVbp();
